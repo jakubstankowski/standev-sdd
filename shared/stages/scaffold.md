@@ -22,7 +22,8 @@ spec. Tell the user which definition you are using before writing code.
 
 ## Step 1 — Read the plan
 
-Read `04-implementation-plan.md` in full. Identify every file to create or modify, every
+Read `04-implementation-plan.md` in full — for a split task, the plan of the part being
+scaffolded (core section 5). Identify every file to create or modify, every
 unit that owns business logic, and the implementation order.
 
 ## Step 2 — Implement the scaffold

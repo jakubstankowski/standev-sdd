@@ -180,6 +180,35 @@ def review_result(text, label):
     return match.group(1) if match else None
 
 
+def weakest(results):
+    for result in ("FAIL", "PASS WITH ISSUES", "PASS"):
+        if result in results:
+            return result
+    return None
+
+
+def part_letters(task_dir, stem):
+    pattern = re.compile(rf"^{re.escape(stem)}-([a-z])\.md$")
+    return sorted(match.group(1) for path in task_dir.glob(f"{stem}-*.md") if (match := pattern.match(path.name)))
+
+
+def check_parts(task_dir, where, status):
+    errors = []
+    plan_parts = part_letters(task_dir, "04-implementation-plan")
+    review_parts = part_letters(task_dir, "05-code-review")
+    for stem, parts in (("04-implementation-plan", plan_parts), ("05-code-review", review_parts)):
+        if parts and (task_dir / f"{stem}.md").is_file():
+            errors.append(f"{where}: {stem}.md sits next to part files {stem}-*.md")
+    for part in review_parts:
+        if part not in plan_parts:
+            errors.append(f"{where}: 05-code-review-{part}.md has no 04-implementation-plan-{part}.md")
+    if status in {"code_reviewed", "done", "archived"}:
+        for part in plan_parts:
+            if part not in review_parts:
+                errors.append(f"{where}: part {part} has a plan but no code review")
+    return plan_parts, review_parts, errors
+
+
 def check_task_folder(task_dir):
     where = task_dir.as_posix()
     task_md = task_dir / "task.md"
@@ -196,20 +225,32 @@ def check_task_folder(task_dir):
         errors.append(f"{where}/task.md: unknown status '{fields.get('status')}'")
     if fields.get("risk") not in RISKS:
         errors.append(f"{where}/task.md: unknown risk '{fields.get('risk')}'")
-    for key, artifact, label in (
-        ("spec_review", "03-spec-review.md", "Overall assessment"),
-        ("code_review", "05-code-review.md", "Overall result"),
-    ):
+    status = fields.get("status")
+    plan_parts, review_parts, part_errors = check_parts(task_dir, where, status)
+    errors.extend(part_errors)
+    declared = fields.get("parts", "[]").strip("[]").replace(" ", "")
+    if "parts" in fields and declared and sorted(declared.split(",")) != plan_parts:
+        errors.append(f"{where}/task.md: parts [{declared}] do not match the plan files {plan_parts}")
+    review_files = {
+        "spec_review": ["03-spec-review.md"],
+        "code_review": [f"05-code-review-{part}.md" for part in review_parts] or ["05-code-review.md"],
+    }
+    for key, label in (("spec_review", "Overall assessment"), ("code_review", "Overall result")):
         value = fields.get(key)
         if value not in REVIEW_RESULTS:
             errors.append(f"{where}/task.md: unknown {key} '{value}'")
-        path = task_dir / artifact
-        if value not in (None, "null") and path.is_file() and review_result(path.read_text(encoding="utf-8"), label) != value:
-            errors.append(f"{where}/task.md: {key} '{value}' does not match {artifact}")
-    if fields.get("status") in {"done", "archived"}:
+        paths = [task_dir / name for name in review_files[key] if (task_dir / name).is_file()]
+        if value not in (None, "null") and paths:
+            actual = weakest([review_result(path.read_text(encoding="utf-8"), label) for path in paths])
+            if actual != value:
+                errors.append(f"{where}/task.md: {key} '{value}' does not match {', '.join(path.name for path in paths)}")
+    if status in {"done", "archived"}:
         for artifact in TASK_ARTIFACTS:
+            stem = artifact.removesuffix(".md")
+            if stem in ("04-implementation-plan", "05-code-review") and part_letters(task_dir, stem):
+                continue
             if not (task_dir / artifact).is_file():
-                errors.append(f"{where}: {artifact} is missing for a {fields.get('status')} task")
+                errors.append(f"{where}: {artifact} is missing for a {status} task")
     return errors
 
 

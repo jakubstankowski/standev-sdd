@@ -5,7 +5,7 @@ SHARED = ROOT / "shared"
 SKILLS_DIR = ROOT / "plugins" / "standev-sdd" / "skills"
 DIST = ROOT / "dist"
 BUNDLE_SKILL = "sdd"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 ALL_STAGES = [
     "init",

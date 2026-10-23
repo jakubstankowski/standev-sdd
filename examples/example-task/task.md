@@ -4,6 +4,7 @@ title: Partial refunds from the admin order page
 status: done
 risk: high
 depends_on: [PROJ-9]
+parts: []
 spec_review: PASS WITH ISSUES
 code_review: PASS WITH ISSUES
 source: https://shoply.youtrack.cloud/issue/PROJ-12

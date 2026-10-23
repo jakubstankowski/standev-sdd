@@ -1,6 +1,6 @@
 {
   "name": "standev-sdd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lightweight spec-driven development: raw task, spec, review gate, plan, code review and delivery manifest, saved as files in your repo.",
   "author": {
     "name": "Jakub Stankowski",

@@ -12,6 +12,8 @@ recording completion.
   must exist. If any is missing, stop and report which one.
 - `spec_review` must not be `FAIL`.
 - If `code_review` is `FAIL`, tell the user and ask whether to record delivery anyway.
+- A split task gets one manifest covering every part. Each part needs its plan and its code
+  review; if a part has no code review yet, stop and name it.
 
 ## Steps
 
@@ -47,8 +49,9 @@ Short factual description of what was delivered.
 ### Modified
 
 ## Planned Units
-| Item from the plan | Status |
-|---|---|
+| Item from the plan | Part | Status |
+|---|---|---|
+(Part column only for a split task.)
 (Every module, feature, component, route, service, job and migration the plan lists:
 Exists / Missing)
 
@@ -72,7 +75,8 @@ Anything in the code that is in neither the plan nor the spec, listed as "Additi
 implementation not covered by the original documents." If none, write "None."
 
 ## Open Items
-Unfinished work and every unresolved finding carried over from the code review. For a
+Unfinished work and every unresolved finding carried over from the code review (from every
+part of a split task, marked with its part). For a
 `high` risk task, the first item is "Human review required before merge" until the user
 confirms it happened. If none, write "None."
 ```

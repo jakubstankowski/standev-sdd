@@ -32,33 +32,42 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
 It does not write your code for you in one shot, and it does not replace human review on
 risky changes.
 
-## The pipeline
+## The pipeline: six steps per task
 
-```
-PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► tickets in your tracker
+This is all you need, in a new project or an old one. No PRD, no tracker, no config file:
 
-sdd-fetch-tasks ─► sdd-spec ─► sdd-review-spec ─► sdd-plan ─► implement
-                ─► sdd-review-code ─► sdd-done ─► sdd-archive
-```
+| # | Skill | Reads | Writes |
+|---|---|---|---|
+| 1 | `sdd-spec` | `00-raw-task.md` + optional `ui/` screenshots | `02-spec.md` |
+| 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
+| 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
+| 4 | — implement — | `04` | source files |
+| 5 | `sdd-review-code` | source files + `02` + `04` | `05-code-review.md` |
+| 6 | `sdd-done` | source files + every artifact | `06-implementation-done.md` |
 
-| Skill | Writes | Purpose |
+`sdd-plan` can only start when the spec review is not `FAIL`; the code review and the
+delivery manifest each need the stages before them.
+
+### Optional extras
+
+Add these when they help; the six steps work without any of them.
+
+| Skill | Writes | When |
 |---|---|---|
-| `sdd-init` | `.sdd/config.yml`, `.sdd/context/*` | Set up the workflow in a repository |
-| `sdd-project-review` | `_project/project-review.md` | PASS/FAIL gate for a whole PRD |
-| `sdd-task-breakdown` | `_project/task-breakdown.md` | PRD → ordered backlog, ready to paste into the tracker |
-| `sdd-fetch-tasks` | `00-raw-task.md`, `task.md` | One or many tickets, verbatim |
-| `sdd-spec` | `02-spec.md` | Clarifying questions, then the specification |
-| `sdd-review-spec` | `03-spec-review.md` | Gate: does the spec hold up? |
-| `sdd-plan` | `04-implementation-plan.md` | Single-concern or fullstack plan |
-| `sdd-scaffold` | source files | Optional: everything except the business logic |
-| `sdd-review-code` | `05-code-review.md` | Gate: does the code hold up? |
-| `sdd-done` | `06-implementation-done.md` | Delivery manifest, verification actually run |
+| `sdd-fetch-tasks` | `00-raw-task.md`, `task.md` | You keep tickets in YouTrack, Jira, Linear or GitHub, or want to paste one instead of writing the file |
+| `sdd-init` | `.sdd/config.yml`, `.sdd/context/*` | You want a different task folder, a tracker, project invariants or written-down conventions |
+| `sdd-project-review` | `_project/project-review.md` | A new project starts from a PRD: PASS/FAIL gate for the whole document |
+| `sdd-task-breakdown` | `_project/task-breakdown.md` | Split a reviewed PRD into a backlog ready to paste into the tracker |
+| `sdd-scaffold` | source files | You want everything built except the business logic, which you write |
 | `sdd-archive` | — | Move finished tasks to `_archive/` |
 | `sdd` | any of the above | One entry point that picks the stage; this is the file for ChatGPT and Claude.ai |
 
-The project-level stages are optional. With tickets already in a tracker, start at
-`sdd-fetch-tasks`; without a tracker, write `00-raw-task.md` yourself and start at
-`sdd-spec`.
+The full chain, for a project that starts from a PRD:
+
+```
+PRD ─► sdd-project-review ─► sdd-task-breakdown ─► tickets ─► sdd-fetch-tasks
+    ─► the six steps ─► sdd-archive
+```
 
 ## Choose your platform
 
@@ -123,25 +132,30 @@ Code or Codex.
 
 ## Quick start
 
-In your project, with the skills installed:
+In any project, with the skills installed, put the ticket text in
+`docs/tasks/proj-12/00-raw-task.md` and run:
 
 ```text
-/sdd-init
-```
-
-`sdd-init` reads your `AGENTS.md`, `CLAUDE.md`, README, manifests and docs, proposes where
-tasks go, which tracker you use, and which rules are your invariants, and shows every file
-before writing it. Then, per task:
-
-```text
-/sdd-fetch-tasks PROJ-12
-/sdd-spec PROJ-12
-/sdd-review-spec PROJ-12
-/sdd-plan PROJ-12
+/sdd-spec proj-12
+/sdd-review-spec proj-12
+/sdd-plan proj-12
 ... implement ...
-/sdd-review-code PROJ-12
-/sdd-done PROJ-12
+/sdd-review-code proj-12
+/sdd-done proj-12
 ```
+
+That is the whole workflow. Without `.sdd/config.yml` the skills use `docs/tasks` and the
+defaults below.
+
+When you want more, add it step by step:
+
+- `/sdd-fetch-tasks PROJ-12` writes `00-raw-task.md` from your tracker, or from a ticket
+  you paste.
+- `/sdd-init` reads your `AGENTS.md`, `CLAUDE.md`, README, manifests and docs, proposes
+  where tasks go, which tracker you use and which rules are your invariants, and shows
+  every file before writing it.
+- `/sdd-project-review` and `/sdd-task-breakdown` turn a PRD into a backlog before the
+  first ticket exists.
 
 Run the two review stages in a fresh session when you can, and with a model at least as
 strong as the one that wrote the artifact. A reviewer that watched the work being done
@@ -194,6 +208,15 @@ docs/tasks/proj-12/
 
 There is no `01-`; the numbering is kept so folders from `sdd-claude-workflow` stay valid.
 Folders without `task.md` still work: the status is read from the artifacts present.
+
+A task too large for one reviewable change can be split into parts. `sdd-plan` proposes
+the split and waits for your yes; each part then gets its own plan and code review, while
+the spec, spec review and delivery manifest stay single:
+
+```
+04-implementation-plan-a.md    05-code-review-a.md
+04-implementation-plan-b.md    05-code-review-b.md
+```
 
 ## How it compares to spec-kit
 

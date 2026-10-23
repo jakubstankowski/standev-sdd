@@ -14,6 +14,11 @@ approve it.
 `02-spec.md` and `04-implementation-plan.md` must exist. If either is missing, stop and
 report which one.
 
+For a split task, review one part per run: the part the user names, otherwise the first
+part without `05-code-review-{part}.md`. Read that part's plan, and read the other parts'
+plans only to tell which changes belong to which part. Code from a later part is not a
+finding for this one.
+
 ## Find the changed files
 
 In repository mode:
@@ -78,10 +83,11 @@ of the result.
 
 ## Output
 
-Write `{tasks_dir}/{task-id}/05-code-review.md`, using exactly this structure:
+Write `{tasks_dir}/{task-id}/05-code-review.md` — for a split task
+`05-code-review-{part}.md` — using exactly this structure:
 
 ```
-# Code review — {TASK-ID}
+# Code review — {TASK-ID} (part {part}, for a split task)
 
 ## Summary
 
@@ -126,7 +132,9 @@ Write `{tasks_dir}/{task-id}/05-code-review.md`, using exactly this structure:
 
 Write "None." under every empty section.
 
-Update `task.md`: `status: code_reviewed`, `code_review: <result>`, `updated`.
+Update `task.md`: `code_review: <result>`, `updated`, and `status: code_reviewed`. For a
+split task, follow core section 4: `code_review` is the weakest result across the reviewed
+parts, and `status` changes only once every part has a review.
 
 ## Rules
 
@@ -141,4 +149,5 @@ Update `task.md`: `status: code_reviewed`, `code_review: <result>`, `updated`.
 - The Project Invariant Violations table
 - The number of critical issues
 - The Recommendation
-- Next: fix and re-run `sdd-review-code`, or `sdd-done {task-id}`
+- Next: fix and re-run `sdd-review-code`, review the next part, or `sdd-done {task-id}`
+  once every part is reviewed

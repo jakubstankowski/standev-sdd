@@ -22,6 +22,18 @@ Use the user's choice when they name one ("fullstack plan"). Otherwise pick from
 table and say which mode you picked and why. For the fullstack mode, follow
 `plan-fullstack.md` instead of the steps below.
 
+## Split into parts?
+
+Before writing, judge whether the whole task fits one reviewable change. Propose a split
+(core section 3, "Tasks split into parts") when one change would be too large to review
+well, or when part of it can ship and be verified on its own — for example the backend
+contract and migrations first, the UI after. Name each part, its scope, and which parts it
+depends on, and wait for the user's yes. Without a yes, write one plan.
+
+For a split task, write one plan per part with the structure below, each scoped to its
+part. Add `## 0. Part` at the top of each: the letter, what the part delivers, and which
+parts must be merged first. Record the letters in `task.md` under `parts`.
+
 ## Inputs
 
 1. `02-spec.md`
@@ -92,11 +104,13 @@ executable as a development checklist.
 
 ## Output
 
-- Write `{tasks_dir}/{task-id}/04-implementation-plan.md`.
-- Update `task.md`: `status: planned`, `updated`.
+- Write `{tasks_dir}/{task-id}/04-implementation-plan.md`, or one
+  `04-implementation-plan-{part}.md` per part.
+- Update `task.md`: `status: planned`, `parts` for a split task, `updated`.
 
 ## Report to the user
 
+- For a split task, the parts with their scope and merge order
 - A bullet list of every planned file (created or modified), so the scope can be checked
 - The Tests table
 - The Risks section

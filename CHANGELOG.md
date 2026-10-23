@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.1 — 2026-10-23
+
+- Tasks can be split into parts: `04-implementation-plan-{a,b,…}.md` and
+  `05-code-review-{a,b,…}.md`, with one spec, one spec review and one delivery manifest.
+  `sdd-plan` proposes a split and waits for a yes; `sdd-review-code` and `sdd-scaffold`
+  work one part at a time; `sdd-done` needs a review for every part. `task.md` gets a
+  `parts` key, and folders without it are read from the file names.
+- README (EN and PL) leads with the six steps that need no PRD, tracker or config file;
+  everything else is listed as optional.
+- Validation checks split tasks: a review per plan, no unsuffixed file next to parts,
+  `parts` matching the files, and `code_review` matching the weakest part.
+
+## 0.1.0 — 2026-10-23
 
 First release as `standev-sdd`, replacing
 [sdd-claude-workflow](https://github.com/jakubstankowski/sdd-claude-workflow).

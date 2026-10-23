@@ -97,6 +97,31 @@ Task folder:
 └── ui/                         optional screenshots and mockups
 ```
 
+### Tasks split into parts
+
+A task too large for one reviewable change is delivered in parts, each with its own plan
+and code review. Parts are lowercase letters; the spec, spec review and delivery manifest
+stay single:
+
+```
+02-spec.md
+03-spec-review.md
+04-implementation-plan-a.md     04-implementation-plan-b.md
+05-code-review-a.md             05-code-review-b.md
+06-implementation-done.md       covers every part
+```
+
+- `sdd-plan` proposes a split; it never splits without the user's yes. The user can also
+  ask for one.
+- A part is a change that can be merged on its own. Its plan says which parts must be
+  merged before it.
+- `task.md` lists the parts in `parts: [a, b]`. Without that key (older folders), find the
+  parts from the file names.
+- Wherever this file and the stage files name `04-implementation-plan.md` or
+  `05-code-review.md`, a split task uses the part file instead, and a rule about "the plan"
+  or "the code review" applies to every part.
+- A split task never has an unsuffixed `04` or `05` next to the part files.
+
 ---
 
 ## 4. Task status — `task.md`
@@ -111,6 +136,7 @@ title: Short title from the ticket
 status: specified
 risk: medium
 depends_on: [PROJ-10]
+parts: []
 spec_review: null
 code_review: null
 source: https://tracker.example.com/issue/PROJ-12
@@ -131,12 +157,16 @@ archived_at: null
 | `done` | `sdd-done` | `06-implementation-done.md` exists |
 | `archived` | `sdd-archive` | folder moved to `archive_dir` |
 
-`spec_review` and `code_review` hold `PASS`, `PASS WITH ISSUES` or `FAIL`.
+`spec_review` and `code_review` hold `PASS`, `PASS WITH ISSUES` or `FAIL`. For a split task,
+`code_review` holds the weakest result across the parts reviewed so far, and `status` moves
+to `code_reviewed` only once every part has a code review.
 `risk` holds `low`, `medium` or `high` (section 7), or `null` when unknown.
+`parts` lists the part letters of a split task, or stays empty.
 
 **Folders without `task.md`.** Older task folders have no status file. Infer the status
-from the highest artifact present and read review results from the `Overall assessment`
-or `Overall result` line of the review artifact. Create `task.md` the next time a stage
+from the highest artifact present, counting part files (`04-implementation-plan-a.md`) as
+their stage, and read review results from the `Overall assessment` or `Overall result` line
+of each review artifact. Create `task.md` the next time a stage
 writes into that folder.
 
 **Re-running a stage.** If the artifact a stage writes already exists, show the user what
@@ -157,10 +187,14 @@ is missing or which result blocks it, and name the skill that unblocks it.
 | `sdd-spec` | `00-raw-task.md` |
 | `sdd-review-spec` | `00-raw-task.md`, `02-spec.md` |
 | `sdd-plan` | `02-spec.md`, `03-spec-review.md`, and `spec_review` is not `FAIL` |
-| `sdd-scaffold` | `02`, `03`, `04`, and `spec_review` is not `FAIL` |
-| `sdd-review-code` | `02-spec.md`, `04-implementation-plan.md` |
-| `sdd-done` | `02`, `03`, `04`, `05`, and `spec_review` is not `FAIL` |
+| `sdd-scaffold` | `02`, `03`, `04` (of the part being scaffolded), and `spec_review` is not `FAIL` |
+| `sdd-review-code` | `02-spec.md`, `04` (of the part being reviewed) |
+| `sdd-done` | `02`, `03`, `04` and `05` for every part, and `spec_review` is not `FAIL` |
 | `sdd-archive` | `status: done` |
+
+For a split task, `sdd-scaffold` and `sdd-review-code` work on one part at a time: the part
+the user names, otherwise the first part that does not have the stage's artifact yet. Say
+which part you picked.
 
 If `code_review` is `FAIL`, `sdd-done` tells the user and asks before recording delivery.
 A violated project invariant forces `FAIL` in every review stage.

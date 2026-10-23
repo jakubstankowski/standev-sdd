@@ -116,6 +116,38 @@ class ExampleTaskTest(unittest.TestCase):
         (self.task_dir / "05-code-review.md").unlink()
         self.assertTrue(any("05-code-review.md is missing" in error for error in validate.check_task_folder(self.task_dir)))
 
+    def split_into_parts(self, second_result="PASS"):
+        plan = self.task_dir / "04-implementation-plan.md"
+        review = self.task_dir / "05-code-review.md"
+        plan.rename(self.task_dir / "04-implementation-plan-a.md")
+        (self.task_dir / "04-implementation-plan-b.md").write_text("# Plan b\n", encoding="utf-8")
+        review.rename(self.task_dir / "05-code-review-a.md")
+        (self.task_dir / "05-code-review-b.md").write_text(f"- Overall result: {second_result}\n", encoding="utf-8")
+        self.replace_in_task_md("parts: []", "parts: [a, b]")
+
+    def test_split_task_is_valid(self):
+        self.split_into_parts()
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
+    def test_split_task_takes_the_weakest_code_review(self):
+        self.split_into_parts(second_result="FAIL")
+        self.assertTrue(any("code_review 'PASS WITH ISSUES' does not match" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_split_part_without_review_is_reported(self):
+        self.split_into_parts()
+        (self.task_dir / "05-code-review-b.md").unlink()
+        self.assertTrue(any("part b has a plan but no code review" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_unsuffixed_file_next_to_parts_is_reported(self):
+        self.split_into_parts()
+        (self.task_dir / "04-implementation-plan.md").write_text("# Plan\n", encoding="utf-8")
+        self.assertTrue(any("sits next to part files" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_declared_parts_must_match_files(self):
+        self.split_into_parts()
+        self.replace_in_task_md("parts: [a, b]", "parts: [a, b, c]")
+        self.assertTrue(any("do not match the plan files" in error for error in validate.check_task_folder(self.task_dir)))
+
 
 class StagesTest(unittest.TestCase):
     def test_project_specific_terms_are_reported(self):

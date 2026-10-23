@@ -4,6 +4,7 @@ title: Short title from the ticket
 status: fetched
 risk: null
 depends_on: []
+parts: []
 spec_review: null
 code_review: null
 source: https://tracker.example.com/issue/PROJ-12

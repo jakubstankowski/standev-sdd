@@ -3,7 +3,8 @@
 Plan a task that changes both a backend and a frontend. Two specialist plans are written
 independently, then checked against each other and merged.
 
-The gate, inputs and rules are the same as in `plan.md`.
+The gate, inputs, rules and the split-into-parts step are the same as in `plan.md`. For a
+split task, run the steps below once per part.
 
 ## Step 1 — Read the spec
 
