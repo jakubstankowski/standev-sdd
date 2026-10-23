@@ -1,0 +1,254 @@
+# standev-sdd
+
+> Spec-driven development dla agentów AI. Mały, z bramkami jakości, zapisany w Twoim repo.
+
+[English version](README.md)
+
+standev-sdd prowadzi zadanie od surowego ticketu do zmergowanego kodu przez stały
+pipeline: specyfikacja, review specyfikacji, plan, code review i raport z dostarczenia.
+Każdy etap zapisuje plik markdown w folderze zadania, obok poprzednich. Jeśli review nie
+przejdzie, następny etap się nie uruchomi. Wcześniej możesz sprawdzić cały PRD i podzielić
+go na backlog.
+
+To zestaw [Agent Skills](https://agentskills.io), więc te same pliki działają w Claude
+Code, Codex, Cursor, GitHub Copilot, Claude.ai i ChatGPT.
+
+## Co robi
+
+- **Pyta, zanim napisze.** Etap specyfikacji wypisuje wymagania niejasne, niepełne
+  i sprzeczne, a potem czeka na Twoje odpowiedzi. Odpowiedzi trafiają do specyfikacji.
+- **Pilnuje każdego kroku.** Gdy review specyfikacji kończy się wynikiem FAIL, planowanie
+  jest zablokowane. Code review sprawdza kod względem specyfikacji, planu, konwencji
+  projektu i inwariantów.
+- **Zna Twoje inwarianty.** Wpisujesz zasady, których nie wolno złamać: izolację
+  tenantów, akceptację przed publikacją, sposób obchodzenia się z sekretami. Każde review
+  sprawdza je po kolei, z nazwy. Naruszenie zawsze oznacza FAIL.
+- **Śledzi ryzyko.** Zadania, które dotykają pieniędzy, danych klientów albo operacji nie
+  do cofnięcia, dostają ryzyko `high`. Każdy kolejny etap przypomina, że przed merge
+  musi je przejrzeć człowiek.
+- **Trzyma historię w repo.** Foldery zadań leżą tam, gdzie wskażesz (domyślnie
+  `docs/tasks`). W pull requeście widać specyfikację, plan i review obok kodu.
+- **Pasuje do Twojego trackera.** Pobiera tickety z YouTracka, Jiry, Lineara albo GitHuba
+  przez MCP lub CLI. Możesz też wkleić ticket ręcznie.
+
+Nie pisze za Ciebie całego kodu za jednym zamachem i nie zastępuje review człowieka przy
+ryzykownych zmianach.
+
+## Pipeline
+
+```
+PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► tickety w trackerze
+
+sdd-fetch-tasks ─► sdd-spec ─► sdd-review-spec ─► sdd-plan ─► implementacja
+                ─► sdd-review-code ─► sdd-done ─► sdd-archive
+```
+
+| Skill | Zapisuje | Do czego służy |
+|---|---|---|
+| `sdd-init` | `.sdd/config.yml`, `.sdd/context/*` | Konfiguruje workflow w repozytorium |
+| `sdd-project-review` | `_project/project-review.md` | Bramka PASS/FAIL dla całego PRD |
+| `sdd-task-breakdown` | `_project/task-breakdown.md` | PRD → uporządkowany backlog do wklejenia w trackerze |
+| `sdd-fetch-tasks` | `00-raw-task.md`, `task.md` | Jeden lub wiele ticketów, słowo w słowo |
+| `sdd-spec` | `02-spec.md` | Pytania doprecyzowujące, potem specyfikacja |
+| `sdd-review-spec` | `03-spec-review.md` | Bramka: czy specyfikacja się broni? |
+| `sdd-plan` | `04-implementation-plan.md` | Plan dla jednej warstwy albo fullstack |
+| `sdd-scaffold` | pliki źródłowe | Opcjonalny: wszystko poza logiką biznesową |
+| `sdd-review-code` | `05-code-review.md` | Bramka: czy kod się broni? |
+| `sdd-done` | `06-implementation-done.md` | Raport z dostarczenia z faktycznie uruchomioną weryfikacją |
+| `sdd-archive` | — | Przenosi skończone zadania do `_archive/` |
+| `sdd` | każdy z powyższych | Jeden punkt wejścia, który sam wybiera etap. Ten plik wgrywasz do ChatGPT i Claude.ai |
+
+Etapy dla całego projektu są opcjonalne. Jeśli masz już tickety w trackerze, zacznij od
+`sdd-fetch-tasks`. Bez trackera napisz `00-raw-task.md` sam i zacznij od `sdd-spec`.
+
+## Wybierz platformę
+
+| Używasz | Instalacja | Jak wywołać |
+|---|---|---|
+| Claude Code, Codex, Cursor, Copilot | `npx skills add` | `/sdd-spec PROJ-12` |
+| Claude Code (plugin) | marketplace pluginów | `/standev-sdd:sdd-spec PROJ-12` |
+| Codex (plugin) | marketplace pluginów | `$sdd-spec PROJ-12` |
+| ChatGPT, Claude.ai | wgranie `sdd.skill` | `Użyj sdd, żeby napisać specyfikację tego zadania: …` |
+
+### Dowolny agent kodujący: `npx skills`
+
+W katalogu głównym projektu:
+
+```bash
+npx skills add jakubstankowski/standev-sdd
+```
+
+Instalator zapyta, do których agentów i które skille zainstalować. Skille trafiają do
+projektu bez prefiksu pluginu, więc w Claude Code wywołujesz je jako `/sdd-spec`. Jeśli
+nie chcesz `sdd-scaffold`, po prostu go pomiń.
+
+### Claude Code: plugin
+
+W sesji Claude Code:
+
+```text
+/plugin marketplace add jakubstankowski/standev-sdd
+/plugin install standev-sdd@standev-sdd
+/reload-plugins
+```
+
+Skille z pluginu mają przed nazwą nazwę pluginu: `/standev-sdd:sdd-spec PROJ-12`. Jeśli
+wolisz krótkie `/sdd-spec`, zainstaluj przez `npx skills`.
+
+### Codex: plugin
+
+```bash
+codex plugin marketplace add jakubstankowski/standev-sdd
+codex plugin add standev-sdd@standev-sdd
+```
+
+Rozpocznij nowe zadanie w Codex i wpisz `$sdd-spec PROJ-12` albo napisz zwykłymi
+słowami, czego chcesz. Codex sam dobierze skill po opisie. `sdd-scaffold` uruchamia się
+tylko wtedy, gdy wywołasz go z nazwy.
+
+### ChatGPT i Claude.ai: tryb rozmowy
+
+1. [Pobierz `sdd.skill`](https://github.com/jakubstankowski/standev-sdd/releases/latest/download/sdd.skill).
+2. ChatGPT: **Skills** → **Create** → **Upload from your computer** albo otwórz
+   [chatgpt.com/skills](https://chatgpt.com/skills). Skille są dostępne w planach
+   [wymienionych przez OpenAI](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
+3. Claude.ai: włącz **Code execution and file creation** w **Settings** →
+   **Capabilities**, a potem wgraj plik w **Customize** → **Skills**. Szczegóły są
+   w [instrukcji Anthropic](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+4. Napisz: `Użyj sdd, żeby napisać specyfikację tego zadania:` i wklej ticket.
+
+Czat nie widzi Twojego repozytorium. W trybie rozmowy skill prosi o wklejenie tego,
+czego potrzebuje dany etap: ticketu, wcześniejszych plików, PRD albo diffa do code
+review. Każdy plik oddaje jako blok markdown ze ścieżką, pod którą masz go zapisać.
+Scaffold wymaga repozytorium, więc tutaj nie działa. Pełny pipeline na Twoich plikach
+uruchomisz w Claude Code albo Codex.
+
+## Szybki start
+
+W projekcie z zainstalowanymi skillami:
+
+```text
+/sdd-init
+```
+
+`sdd-init` czyta `AGENTS.md`, `CLAUDE.md`, README, manifesty i dokumentację. Proponuje,
+gdzie zapisywać zadania, z jakiego trackera korzystasz i które zasady są Twoimi
+inwariantami. Każdy plik pokazuje, zanim go zapisze. Potem dla każdego zadania:
+
+```text
+/sdd-fetch-tasks PROJ-12
+/sdd-spec PROJ-12
+/sdd-review-spec PROJ-12
+/sdd-plan PROJ-12
+... implementacja ...
+/sdd-review-code PROJ-12
+/sdd-done PROJ-12
+```
+
+Oba review najlepiej uruchamiać w nowej sesji i modelem co najmniej tak mocnym jak ten,
+który napisał sprawdzany plik. Recenzent, który patrzył, jak powstaje praca, zwykle ją
+zatwierdza.
+
+W [`examples/`](examples/) znajdziesz jedno zadanie przeprowadzone przez wszystkie etapy.
+
+## Konfiguracja
+
+`.sdd/config.yml` w katalogu głównym repozytorium. Każdy klucz jest opcjonalny.
+
+```yaml
+tasks_dir: docs/tasks
+task_id_case: lower              # proj-12 na dysku, PROJ-12 w plikach
+prd: docs/PRD.md
+tracker:
+  type: youtrack                 # youtrack | jira | linear | github | paste
+  project: PROJ
+  issue_url: https://example.youtrack.cloud/issue/{ISSUE_ID}
+context:                         # wczytywane przez każdy etap
+  - .sdd/context/role.md
+  - .sdd/context/rules.md
+  - .sdd/context/conventions.md
+source_of_truth:                 # czytane przed specyfikacją, review i planem
+  - docs/ARCHITECTURE.md
+  - docs/decisions/*.md
+invariants:                      # sprawdzane z nazwy w każdym review
+  source: .sdd/context/rules.md
+  section: Non-negotiable invariants
+language:
+  artifacts: en                  # rozmowa toczy się w Twoim języku
+base_branch: main
+```
+
+Bez tego pliku skille używają wartości domyślnych i podpowiadają `sdd-init`.
+
+## Folder zadania
+
+```
+docs/tasks/proj-12/
+├── task.md                     status, ryzyko, zależności, wyniki review
+├── 00-raw-task.md              ticket słowo w słowo
+├── 02-spec.md
+├── 03-spec-review.md
+├── 04-implementation-plan.md
+├── 05-code-review.md
+├── 06-implementation-done.md
+└── ui/                         opcjonalne zrzuty ekranu, które czyta sdd-spec
+```
+
+Nie ma pliku `01-`. Numeracja została bez zmian, żeby foldery z `sdd-claude-workflow`
+dalej działały. Foldery bez `task.md` też działają: status wynika z tego, które pliki
+już istnieją.
+
+## Czym różni się od spec-kit
+
+[GitHub spec-kit](https://github.com/github/spec-kit) też jest spec-driven i obsługuje
+wielu agentów. standev-sdd jest mniejszy i zbudowany wokół review: dwie bramki PASS/FAIL
+na zadanie, bramka dla PRD, zanim powstanie backlog, inwarianty projektu sprawdzane
+z nazwy w każdym review i ryzyko przenoszone od podziału na zadania aż do merge.
+Pracuje z trackerem, którego już używasz, zamiast generować zadania w repozytorium.
+
+## Przejście z sdd-claude-workflow
+
+`sdd-init` wykryje starą instalację. Przeniesie `.claude/context/*` do `.sdd/context/`
+bez zmian, zaproponuje przeniesienie `.claude/specs/tasks/*` do Twojego `tasks_dir`
+przez `git mv` i zaproponuje usunięcie starych plików z `.claude/commands/`
+i `.claude/workflows/`.
+
+| Stara komenda | Nowy skill |
+|---|---|
+| `/spec` | `sdd-spec` |
+| `/review-spec` | `sdd-review-spec` |
+| `/plan`, `/plan-fullstack` | `sdd-plan` |
+| `/scaffold` | `sdd-scaffold` |
+| `/code-review` | `sdd-review-code` |
+| `/done` | `sdd-done` |
+
+## Układ repozytorium
+
+```text
+shared/                     jedno źródło: zasady, etapy, szablony
+plugins/standev-sdd/
+  .codex-plugin/            manifest pluginu dla Codex
+  skills/sdd-*/             zbudowane skille: SKILL.md + zsynchronizowane references/ i assets/
+.claude-plugin/             plugin i marketplace dla Claude Code
+.agents/plugins/            marketplace dla Codex
+examples/                   jedno zadanie przez wszystkie etapy
+scripts/                    budowanie i walidacja
+tests/
+```
+
+## Rozwój
+
+Edytuj `shared/` i pliki `SKILL.md`. Nie edytuj ręcznie zsynchronizowanych folderów
+`references/`, `assets/` ani `agents/`. Potem:
+
+```bash
+python scripts/build.py                    # synchronizuje shared/ do skilli, buduje dist/sdd.skill
+python scripts/validate.py                 # frontmatter, synchronizacja, odwołania, manifesty, paczka
+python -m unittest discover -s tests -v
+```
+
+Tag `v*` buduje `sdd.skill` i dołącza go do release'u na GitHubie.
+
+## Licencja
+
+MIT. Zobacz [LICENSE](LICENSE).

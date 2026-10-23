@@ -1,0 +1,27 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build skills and bundle
+        run: python scripts/build.py
+      - name: Validate
+        run: python scripts/validate.py
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Publish release with sdd.skill
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/sdd.skill --title "$GITHUB_REF_NAME" --generate-notes

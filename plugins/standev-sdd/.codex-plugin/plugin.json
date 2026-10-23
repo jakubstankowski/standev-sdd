@@ -1,0 +1,28 @@
+{
+  "name": "standev-sdd",
+  "version": "0.1.0",
+  "description": "Lightweight spec-driven development: raw task, spec, review gate, plan, code review and delivery manifest, saved as files in your repo.",
+  "author": {
+    "name": "Jakub Stankowski",
+    "url": "https://github.com/jakubstankowski"
+  },
+  "homepage": "https://github.com/jakubstankowski/standev-sdd",
+  "repository": "https://github.com/jakubstankowski/standev-sdd",
+  "license": "MIT",
+  "keywords": ["sdd", "spec-driven-development", "specification", "planning", "code-review", "workflow"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "standev-sdd",
+    "shortDescription": "Spec-driven development with review gates",
+    "longDescription": "Takes a task from raw ticket to spec, spec review, implementation plan, code review and delivery manifest. Every stage writes a markdown artifact to your repo and blocks on a failed gate.",
+    "developerName": "Jakub Stankowski",
+    "category": "Coding",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/jakubstankowski/standev-sdd",
+    "defaultPrompt": [
+      "Set up spec-driven development in this repo.",
+      "Write the spec for task PROJ-12.",
+      "Review the code for task PROJ-12 against its spec and plan."
+    ]
+  }
+}

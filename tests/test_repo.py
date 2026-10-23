@@ -1,0 +1,135 @@
+import shutil
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import build
+import validate
+from manifest import BUNDLE_SKILL, ROOT, SHARED, SKILLS, SKILLS_DIR
+
+
+class BuiltSkillsTestCase(unittest.TestCase):
+    def setUp(self):
+        self.workdir = Path(tempfile.mkdtemp())
+        self.skills_dir = self.workdir / "skills"
+        shutil.copytree(SKILLS_DIR, self.skills_dir)
+        self.dist = self.workdir / "dist"
+        build.build(self.skills_dir, self.dist)
+
+    def tearDown(self):
+        shutil.rmtree(self.workdir, ignore_errors=True)
+
+    def errors(self):
+        return validate.collect_errors(ROOT, self.skills_dir, SHARED, self.dist)
+
+
+class RepositoryTest(BuiltSkillsTestCase):
+    def test_fresh_build_is_valid(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_bundle_contains_only_the_router_skill(self):
+        with zipfile.ZipFile(self.dist / f"{BUNDLE_SKILL}.skill") as archive:
+            names = archive.namelist()
+        self.assertIn(f"{BUNDLE_SKILL}/SKILL.md", names)
+        self.assertIn(f"{BUNDLE_SKILL}/references/core.md", names)
+        self.assertIn(f"{BUNDLE_SKILL}/assets/config.yml", names)
+        self.assertTrue(all(name.startswith(f"{BUNDLE_SKILL}/") for name in names))
+
+    def test_every_skill_carries_core_rules(self):
+        for name in SKILLS:
+            self.assertTrue((self.skills_dir / name / "references" / "core.md").is_file(), name)
+
+    def test_drift_from_shared_is_reported(self):
+        target = self.skills_dir / "sdd-spec" / "references" / "spec.md"
+        target.write_text(target.read_text(encoding="utf-8") + "\nedited by hand\n", encoding="utf-8")
+        self.assertTrue(any("sdd-spec: references/spec.md differs" in error for error in self.errors()))
+
+    def test_unbuilt_extra_file_is_reported(self):
+        (self.skills_dir / "sdd-plan" / "references" / "notes.md").write_text("stray", encoding="utf-8")
+        self.assertTrue(any("notes.md is not produced by the build" in error for error in self.errors()))
+
+    def test_missing_local_reference_is_reported(self):
+        skill_md = self.skills_dir / "sdd-done" / "SKILL.md"
+        skill_md.write_text(skill_md.read_text(encoding="utf-8") + "\nSee `references/nowhere.md`.\n", encoding="utf-8")
+        self.assertTrue(any("missing references/nowhere.md" in error for error in self.errors()))
+
+    def test_scaffold_is_not_invoked_implicitly(self):
+        yaml = (self.skills_dir / "sdd-scaffold" / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("allow_implicit_invocation: false", yaml)
+        skill_md = (self.skills_dir / "sdd-scaffold" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("disable-model-invocation: true", skill_md)
+
+
+class FrontmatterTest(unittest.TestCase):
+    def test_valid(self):
+        text = "---\nname: sdd-spec\ndescription: Writes a spec.\n---\nbody\n"
+        self.assertEqual(validate.check_frontmatter(text, "sdd-spec"), [])
+
+    def test_name_must_match_folder(self):
+        text = "---\nname: spec\ndescription: Writes a spec.\n---\n"
+        self.assertTrue(validate.check_frontmatter(text, "sdd-spec"))
+
+    def test_rejects_uppercase_name(self):
+        text = "---\nname: SDD-Spec\ndescription: Writes a spec.\n---\n"
+        self.assertTrue(validate.check_frontmatter(text, "SDD-Spec"))
+
+    def test_rejects_long_description(self):
+        text = "---\nname: sdd-spec\ndescription: " + "x" * 1025 + "\n---\n"
+        self.assertTrue(validate.check_frontmatter(text, "sdd-spec"))
+
+    def test_rejects_unknown_key(self):
+        text = "---\nname: sdd-spec\ndescription: Writes a spec.\nargument-hint: <id>\n---\n"
+        self.assertTrue(validate.check_frontmatter(text, "sdd-spec"))
+
+    def test_rejects_missing_frontmatter(self):
+        self.assertTrue(validate.check_frontmatter("# no frontmatter\n", "sdd-spec"))
+
+
+class ExampleTaskTest(unittest.TestCase):
+    def setUp(self):
+        self.task_dir = Path(tempfile.mkdtemp()) / "example-task"
+        shutil.copytree(ROOT / "examples" / "example-task", self.task_dir)
+
+    def tearDown(self):
+        shutil.rmtree(self.task_dir.parent, ignore_errors=True)
+
+    def replace_in_task_md(self, old, new):
+        task_md = self.task_dir / "task.md"
+        task_md.write_text(task_md.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+    def test_example_is_consistent(self):
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
+    def test_review_result_mismatch_is_reported(self):
+        self.replace_in_task_md("spec_review: PASS WITH ISSUES", "spec_review: FAIL")
+        self.assertTrue(any("does not match 03-spec-review.md" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_unknown_status_is_reported(self):
+        self.replace_in_task_md("status: done", "status: finished")
+        self.assertTrue(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_done_task_needs_every_artifact(self):
+        (self.task_dir / "05-code-review.md").unlink()
+        self.assertTrue(any("05-code-review.md is missing" in error for error in validate.check_task_folder(self.task_dir)))
+
+
+class StagesTest(unittest.TestCase):
+    def test_project_specific_terms_are_reported(self):
+        workdir = Path(tempfile.mkdtemp())
+        try:
+            (workdir / "stages").mkdir()
+            (workdir / "stages" / "spec.md").write_text("Write to docs/tasks/x\n", encoding="utf-8")
+            self.assertTrue(validate.check_stages(workdir))
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    def test_shared_stages_are_project_neutral(self):
+        self.assertEqual(validate.check_stages(SHARED), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

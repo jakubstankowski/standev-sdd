@@ -1,0 +1,260 @@
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+from manifest import (
+    BUNDLE_SKILL,
+    DIST,
+    ROOT,
+    SHARED,
+    SKILLS,
+    SKILLS_DIR,
+    VERSION,
+    expected_files,
+    openai_yaml,
+)
+
+NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+LOCAL_PATH_PATTERN = re.compile(r"`((?:references|assets)/[^`\s]+)`")
+FORBIDDEN_IN_STAGES = ("docs/tasks", "AutoEcom", ".claude/context", "Modules.Contracts", "lerna", "Supabase")
+STAGES_THAT_DISCOVER_PATHS = {"init.md"}
+ALLOWED_FRONTMATTER = {"name", "description", "disable-model-invocation", "license", "metadata"}
+TASK_KEYS = {"id", "title", "status", "risk", "depends_on", "spec_review", "code_review", "source", "created", "updated", "archived_at"}
+TASK_STATUSES = {"fetched", "specified", "spec_reviewed", "planned", "scaffolded", "code_reviewed", "done", "archived"}
+REVIEW_RESULTS = {"null", "PASS", "PASS WITH ISSUES", "FAIL"}
+RISKS = {"null", "low", "medium", "high"}
+TASK_ARTIFACTS = ("00-raw-task.md", "02-spec.md", "03-spec-review.md", "04-implementation-plan.md", "05-code-review.md", "06-implementation-done.md")
+MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def parse_frontmatter(text):
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    fields = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return fields
+        key, separator, value = line.partition(":")
+        if not separator:
+            return None
+        fields[key.strip()] = value.strip()
+    return None
+
+
+def check_frontmatter(text, folder_name):
+    fields = parse_frontmatter(text)
+    if fields is None:
+        return [f"{folder_name}: SKILL.md has no valid frontmatter"]
+    errors = []
+    name = fields.get("name", "")
+    description = fields.get("description", "")
+    if name != folder_name:
+        errors.append(f"{folder_name}: frontmatter name '{name}' does not match the folder")
+    if not NAME_PATTERN.match(name) or len(name) > 64:
+        errors.append(f"{folder_name}: name must be lowercase words joined by hyphens, max 64 chars")
+    if not description:
+        errors.append(f"{folder_name}: description is empty")
+    if len(description) > 1024:
+        errors.append(f"{folder_name}: description is {len(description)} chars, max 1024")
+    for key in fields:
+        if key not in ALLOWED_FRONTMATTER:
+            errors.append(f"{folder_name}: unsupported frontmatter key '{key}'")
+    return errors
+
+
+def check_skill_dirs(skills_dir):
+    errors = []
+    present = {path.name for path in skills_dir.iterdir() if path.is_dir()} if skills_dir.exists() else set()
+    for missing in sorted(set(SKILLS) - present):
+        errors.append(f"{missing}: skill folder is missing")
+    for extra in sorted(present - set(SKILLS)):
+        errors.append(f"{extra}: skill folder is not listed in scripts/manifest.py")
+    return errors
+
+
+def check_skill(skills_dir, name):
+    skill_dir = skills_dir / name
+    skill_md = skill_dir / "SKILL.md"
+    if not skill_md.is_file():
+        return [f"{name}: SKILL.md is missing"]
+    errors = check_frontmatter(skill_md.read_text(encoding="utf-8"), name)
+    expected = expected_files(name)
+    for relative, source in expected.items():
+        target = skill_dir / relative
+        if not target.is_file():
+            errors.append(f"{name}: {relative.as_posix()} is missing, run scripts/build.py")
+        elif target.read_bytes() != source.read_bytes():
+            errors.append(f"{name}: {relative.as_posix()} differs from shared/, run scripts/build.py")
+    for folder in ("references", "assets"):
+        for path in sorted((skill_dir / folder).rglob("*")) if (skill_dir / folder).exists() else []:
+            relative = path.relative_to(skill_dir)
+            if path.is_file() and relative not in expected:
+                errors.append(f"{name}: {relative.as_posix()} is not produced by the build")
+    agents_yaml = skill_dir / "agents" / "openai.yaml"
+    if not agents_yaml.is_file() or agents_yaml.read_text(encoding="utf-8") != openai_yaml(name):
+        errors.append(f"{name}: agents/openai.yaml is missing or stale, run scripts/build.py")
+    for document in [skill_md, *[skill_dir / relative for relative in expected if relative.suffix == ".md"]]:
+        if not document.is_file():
+            continue
+        for reference in LOCAL_PATH_PATTERN.findall(document.read_text(encoding="utf-8")):
+            if not (skill_dir / reference).is_file():
+                errors.append(f"{name}: {document.relative_to(skill_dir).as_posix()} points at missing {reference}")
+    return errors
+
+
+def check_stages(shared_dir):
+    errors = []
+    for stage in sorted((shared_dir / "stages").glob("*.md")):
+        if stage.name in STAGES_THAT_DISCOVER_PATHS:
+            continue
+        text = stage.read_text(encoding="utf-8")
+        for forbidden in FORBIDDEN_IN_STAGES:
+            if forbidden in text:
+                errors.append(f"shared/stages/{stage.name}: contains project-specific '{forbidden}'")
+    return errors
+
+
+def load_json(path, errors):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        errors.append(f"{path.relative_to(ROOT).as_posix()}: {error}")
+        return None
+
+
+def check_manifests(root):
+    errors = []
+    claude_plugin = load_json(root / ".claude-plugin" / "plugin.json", errors)
+    claude_market = load_json(root / ".claude-plugin" / "marketplace.json", errors)
+    codex_plugin = load_json(root / "plugins" / "standev-sdd" / ".codex-plugin" / "plugin.json", errors)
+    codex_market = load_json(root / ".agents" / "plugins" / "marketplace.json", errors)
+    if claude_plugin is not None:
+        listed = [Path(entry).name for entry in claude_plugin.get("skills", [])]
+        if sorted(listed) != sorted(SKILLS):
+            errors.append(".claude-plugin/plugin.json: skills list does not match scripts/manifest.py")
+        for entry in claude_plugin.get("skills", []):
+            if not (root / entry).is_dir():
+                errors.append(f".claude-plugin/plugin.json: {entry} does not exist")
+    versions = {
+        ".claude-plugin/plugin.json": claude_plugin and claude_plugin.get("version"),
+        ".claude-plugin/marketplace.json": claude_market and claude_market.get("metadata", {}).get("version"),
+        ".claude-plugin/marketplace.json plugins[0]": claude_market and claude_market.get("plugins", [{}])[0].get("version"),
+        "plugins/standev-sdd/.codex-plugin/plugin.json": codex_plugin and codex_plugin.get("version"),
+    }
+    for where, version in versions.items():
+        if version != VERSION:
+            errors.append(f"{where}: version {version} does not match {VERSION}")
+    if codex_plugin is not None:
+        skills_path = root / "plugins" / "standev-sdd" / codex_plugin.get("skills", "")
+        if not skills_path.is_dir():
+            errors.append("plugins/standev-sdd/.codex-plugin/plugin.json: skills path does not exist")
+    if codex_market is not None:
+        for plugin in codex_market.get("plugins", []):
+            path = plugin.get("source", {}).get("path", "")
+            if not (root / path / ".codex-plugin" / "plugin.json").is_file():
+                errors.append(f".agents/plugins/marketplace.json: {path} has no .codex-plugin/plugin.json")
+    return errors
+
+
+def check_bundle(bundle_file, skills_dir):
+    if not bundle_file.is_file():
+        return []
+    errors = []
+    with zipfile.ZipFile(bundle_file) as archive:
+        names = set(archive.namelist())
+    expected = {
+        path.relative_to(skills_dir).as_posix()
+        for path in (skills_dir / BUNDLE_SKILL).rglob("*")
+        if path.is_file() and path.name != ".DS_Store"
+    }
+    if names != expected:
+        errors.append(f"dist/{bundle_file.name}: contents differ from the skill folder, run scripts/build.py")
+    return errors
+
+
+def review_result(text, label):
+    match = re.search(rf"{label}:\s*(PASS WITH ISSUES|PASS|FAIL)", text)
+    return match.group(1) if match else None
+
+
+def check_task_folder(task_dir):
+    where = task_dir.as_posix()
+    task_md = task_dir / "task.md"
+    if not task_md.is_file():
+        return [f"{where}: task.md is missing"]
+    fields = parse_frontmatter(task_md.read_text(encoding="utf-8"))
+    if fields is None:
+        return [f"{where}/task.md: no valid frontmatter"]
+    errors = []
+    missing = TASK_KEYS - set(fields)
+    if missing:
+        errors.append(f"{where}/task.md: missing keys {sorted(missing)}")
+    if fields.get("status") not in TASK_STATUSES:
+        errors.append(f"{where}/task.md: unknown status '{fields.get('status')}'")
+    if fields.get("risk") not in RISKS:
+        errors.append(f"{where}/task.md: unknown risk '{fields.get('risk')}'")
+    for key, artifact, label in (
+        ("spec_review", "03-spec-review.md", "Overall assessment"),
+        ("code_review", "05-code-review.md", "Overall result"),
+    ):
+        value = fields.get(key)
+        if value not in REVIEW_RESULTS:
+            errors.append(f"{where}/task.md: unknown {key} '{value}'")
+        path = task_dir / artifact
+        if value not in (None, "null") and path.is_file() and review_result(path.read_text(encoding="utf-8"), label) != value:
+            errors.append(f"{where}/task.md: {key} '{value}' does not match {artifact}")
+    if fields.get("status") in {"done", "archived"}:
+        for artifact in TASK_ARTIFACTS:
+            if not (task_dir / artifact).is_file():
+                errors.append(f"{where}: {artifact} is missing for a {fields.get('status')} task")
+    return errors
+
+
+def check_examples(root):
+    examples = root / "examples"
+    if not examples.is_dir():
+        return ["examples/: folder is missing"]
+    errors = []
+    for task_dir in sorted(path for path in examples.iterdir() if path.is_dir()):
+        errors.extend(error.replace(task_dir.as_posix(), task_dir.relative_to(root).as_posix()) for error in check_task_folder(task_dir))
+    return errors
+
+
+def check_readme_links(root):
+    errors = []
+    for readme in ("README.md", "README.pl.md"):
+        path = root / readme
+        if not path.is_file():
+            errors.append(f"{readme}: file is missing")
+            continue
+        for target in MARKDOWN_LINK.findall(path.read_text(encoding="utf-8")):
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            if not (root / target.split("#")[0]).exists():
+                errors.append(f"{readme}: link to missing {target}")
+    return errors
+
+
+def collect_errors(root=ROOT, skills_dir=SKILLS_DIR, shared_dir=SHARED, dist=DIST):
+    errors = check_skill_dirs(skills_dir)
+    for name in SKILLS:
+        if (skills_dir / name).is_dir():
+            errors.extend(check_skill(skills_dir, name))
+    errors.extend(check_stages(shared_dir))
+    errors.extend(check_manifests(root))
+    errors.extend(check_bundle(dist / f"{BUNDLE_SKILL}.skill", skills_dir))
+    errors.extend(check_examples(root))
+    errors.extend(check_readme_links(root))
+    return errors
+
+
+if __name__ == "__main__":
+    found = collect_errors()
+    for error in found:
+        print(f"error: {error}")
+    if found:
+        sys.exit(1)
+    print(f"OK: {len(SKILLS)} skills valid")
