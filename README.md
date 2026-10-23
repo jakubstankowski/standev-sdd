@@ -4,6 +4,34 @@
 
 [Polska wersja](README.pl.md)
 
+## Install
+
+In your project root (Claude Code, Codex, Cursor, Copilot):
+
+```bash
+npx skills add jakubstankowski/standev-sdd
+```
+
+Or as a plugin:
+
+```text
+/plugin marketplace add jakubstankowski/standev-sdd      # Claude Code
+/plugin install standev-sdd@standev-sdd
+```
+
+```bash
+codex plugin marketplace add jakubstankowski/standev-sdd   # Codex
+codex plugin add standev-sdd@standev-sdd
+```
+
+ChatGPT and Claude.ai: [download `sdd.skill`](https://github.com/jakubstankowski/standev-sdd/releases/latest/download/sdd.skill)
+and upload it in Skills. Details for every platform are in
+[Choose your platform](#choose-your-platform).
+
+Then put a ticket in `docs/tasks/proj-12/00-raw-task.md` and run `/sdd-spec proj-12`.
+
+---
+
 standev-sdd takes a task from a raw ticket to merged code through a fixed pipeline:
 spec, spec review, plan, code review and a delivery manifest. Every stage writes a
 markdown file next to the others in one task folder, and a failed review blocks the next
