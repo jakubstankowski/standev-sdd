@@ -5,7 +5,7 @@ SHARED = ROOT / "shared"
 SKILLS_DIR = ROOT / "plugins" / "standev-sdd" / "skills"
 DIST = ROOT / "dist"
 BUNDLE_SKILL = "sdd"
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 
 ALL_STAGES = [
     "init",
@@ -18,7 +18,6 @@ ALL_STAGES = [
     "plan-fullstack",
     "plan-backend",
     "plan-frontend",
-    "scaffold",
     "review-code",
     "done",
     "archive",
@@ -106,14 +105,6 @@ SKILLS = {
         "short_description": "Turn an approved spec into a plan",
         "default_prompt": "Use $sdd-plan to write the implementation plan for PROJ-12.",
         "implicit": True,
-    },
-    "sdd-scaffold": {
-        "stages": ["scaffold"],
-        "templates": ["task.md"],
-        "display_name": "SDD: scaffold",
-        "short_description": "Build everything except business logic",
-        "default_prompt": "Use $sdd-scaffold to scaffold PROJ-12 from its plan.",
-        "implicit": False,
     },
     "sdd-review-code": {
         "stages": ["review-code"],

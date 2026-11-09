@@ -68,8 +68,7 @@ the change touches?
 
 ### 7. Code smells
 
-Single-responsibility violations, duplication, magic values, dead code, leftover `TODO`
-(scaffold stubs count once the task is past scaffolding).
+Single-responsibility violations, duplication, magic values, dead code, leftover `TODO`.
 
 ### 8. Accessibility (frontend)
 

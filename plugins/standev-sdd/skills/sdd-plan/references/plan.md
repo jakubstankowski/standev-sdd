@@ -114,5 +114,4 @@ executable as a development checklist.
 - A bullet list of every planned file (created or modified), so the scope can be checked
 - The Tests table
 - The Risks section
-- Next: implement, or `sdd-scaffold {task-id}` to get everything but the business logic;
-  then `sdd-review-code {task-id}`
+- Next: implement, then `sdd-review-code {task-id}`

@@ -74,7 +74,7 @@ konfiguracyjnego:
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | — implementacja — | `04` | pliki źródłowe |
 | 5 | `sdd-review-code` | pliki źródłowe + `02` + `04` | `05-code-review.md` |
-| 6 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` |
+| 6 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` ze scenariuszami testowymi do przeklikania UI |
 
 `sdd-plan` ruszy dopiero wtedy, gdy review specyfikacji nie skończy się wynikiem `FAIL`.
 Code review i raport z dostarczenia też wymagają poprzednich etapów.
@@ -89,7 +89,6 @@ Dokładasz je, kiedy się przydają. Sześć kroków działa bez nich.
 | `sdd-init` | `.sdd/config.yml`, `.sdd/context/*` | Chcesz inny folder na zadania, tracker, inwarianty projektu albo spisane konwencje |
 | `sdd-project-review` | `_project/project-review.md` | Nowy projekt zaczyna się od PRD: bramka PASS/FAIL dla całego dokumentu |
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Dzielisz sprawdzony PRD na backlog do wklejenia w trackerze |
-| `sdd-scaffold` | pliki źródłowe | Chcesz dostać wszystko poza logiką biznesową, którą piszesz sam |
 | `sdd-archive` | — | Przenosisz skończone zadania do `_archive/` |
 | `sdd` | każdy z powyższych | Jeden punkt wejścia, który sam wybiera etap. Ten plik wgrywasz do ChatGPT i Claude.ai |
 
@@ -118,8 +117,7 @@ npx skills add jakubstankowski/standev-sdd
 ```
 
 Instalator zapyta, do których agentów i które skille zainstalować. Skille trafiają do
-projektu bez prefiksu pluginu, więc w Claude Code wywołujesz je jako `/sdd-spec`. Jeśli
-nie chcesz `sdd-scaffold`, po prostu go pomiń.
+projektu bez prefiksu pluginu, więc w Claude Code wywołujesz je jako `/sdd-spec`.
 
 ### Claude Code: plugin
 
@@ -142,8 +140,7 @@ codex plugin add standev-sdd@standev-sdd
 ```
 
 Rozpocznij nowe zadanie w Codex i wpisz `$sdd-spec PROJ-12` albo napisz zwykłymi
-słowami, czego chcesz. Codex sam dobierze skill po opisie. `sdd-scaffold` uruchamia się
-tylko wtedy, gdy wywołasz go z nazwy.
+słowami, czego chcesz. Codex sam dobierze skill po opisie.
 
 ### ChatGPT i Claude.ai: tryb rozmowy
 
@@ -159,7 +156,7 @@ tylko wtedy, gdy wywołasz go z nazwy.
 Czat nie widzi Twojego repozytorium. W trybie rozmowy skill prosi o wklejenie tego,
 czego potrzebuje dany etap: ticketu, wcześniejszych plików, PRD albo diffa do code
 review. Każdy plik oddaje jako blok markdown ze ścieżką, pod którą masz go zapisać.
-Scaffold wymaga repozytorium, więc tutaj nie działa. Pełny pipeline na Twoich plikach
+Pełny pipeline na Twoich plikach
 uruchomisz w Claude Code albo Codex.
 
 ## Szybki start
@@ -271,7 +268,7 @@ i `.claude/workflows/`.
 | `/spec` | `sdd-spec` |
 | `/review-spec` | `sdd-review-spec` |
 | `/plan`, `/plan-fullstack` | `sdd-plan` |
-| `/scaffold` | `sdd-scaffold` |
+| `/scaffold` | usunięty; implementujesz według planu |
 | `/code-review` | `sdd-review-code` |
 | `/done` | `sdd-done` |
 

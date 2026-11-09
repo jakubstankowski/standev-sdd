@@ -251,6 +251,9 @@ def check_task_folder(task_dir):
                 continue
             if not (task_dir / artifact).is_file():
                 errors.append(f"{where}: {artifact} is missing for a {status} task")
+    done_md = task_dir / "06-implementation-done.md"
+    if done_md.is_file() and "\n## UI Test Scenarios" not in done_md.read_text(encoding="utf-8"):
+        errors.append(f"{where}: 06-implementation-done.md has no '## UI Test Scenarios' section")
     return errors
 
 

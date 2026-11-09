@@ -15,7 +15,7 @@
 ## Code quality
 
 - Clean, idiomatic solutions; no hacks or shortcuts.
-- No `TODO` left behind, except stubs produced by `sdd-scaffold`.
+- No `TODO` left behind.
 - {Type-safety rule, e.g. no `any`, no unjustified non-null assertions}
 
 ## Planning and analysis

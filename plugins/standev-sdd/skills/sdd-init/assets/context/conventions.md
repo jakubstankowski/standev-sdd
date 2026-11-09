@@ -39,11 +39,6 @@ and reviews check against them.
 
 {Tokens, UI library, what is not allowed.}
 
-## Business logic for `sdd-scaffold`
-
-{What counts as business logic that the developer writes by hand, e.g. "the body of every
-command and query handler".}
-
 ## Implementation order
 
 {The order a fullstack plan follows, if it differs from the default in `sdd-plan`.}

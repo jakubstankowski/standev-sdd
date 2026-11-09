@@ -25,10 +25,9 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
 | 1. Spec | `sdd-spec` | `00-raw-task.md` + `ui/` | `02-spec.md` |
 | 2. Spec review | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3. Plan | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
-| 4. Scaffold (optional) | `sdd-scaffold` | `04` | source files with stubs |
 | 4. Implement | — (the developer or the agent) | `04` | source files |
 | 5. Code review | `sdd-review-code` | source + `02` + `04` | `05-code-review.md` |
-| 6. Done | `sdd-done` | source + all artifacts | `06-implementation-done.md` |
+| 6. Done | `sdd-done` | source + all artifacts + `ui/` | `06-implementation-done.md` with UI test scenarios |
 | Archive | `sdd-archive` | `task.md` | moves the folder to `{archive_dir}` |
 
 There is no `01-`. The numbering is kept from the original template so existing task
@@ -152,7 +151,6 @@ archived_at: null
 | `specified` | `sdd-spec` | `02-spec.md` exists |
 | `spec_reviewed` | `sdd-review-spec` | `03-spec-review.md` exists; result in `spec_review` |
 | `planned` | `sdd-plan` | `04-implementation-plan.md` exists |
-| `scaffolded` | `sdd-scaffold` | stubs are in place, handler bodies are not |
 | `code_reviewed` | `sdd-review-code` | `05-code-review.md` exists; result in `code_review` |
 | `done` | `sdd-done` | `06-implementation-done.md` exists |
 | `archived` | `sdd-archive` | folder moved to `archive_dir` |
@@ -168,6 +166,9 @@ from the highest artifact present, counting part files (`04-implementation-plan-
 their stage, and read review results from the `Overall assessment` or `Overall result` line
 of each review artifact. Create `task.md` the next time a stage
 writes into that folder.
+
+**Legacy `scaffolded` status.** Older folders may carry `status: scaffolded` from the
+removed scaffold stage. Treat it as `planned`.
 
 **Re-running a stage.** If the artifact a stage writes already exists, show the user what
 would change and ask before overwriting. Rewriting `02-spec.md` makes `03` and later
@@ -187,14 +188,12 @@ is missing or which result blocks it, and name the skill that unblocks it.
 | `sdd-spec` | `00-raw-task.md` |
 | `sdd-review-spec` | `00-raw-task.md`, `02-spec.md` |
 | `sdd-plan` | `02-spec.md`, `03-spec-review.md`, and `spec_review` is not `FAIL` |
-| `sdd-scaffold` | `02`, `03`, `04` (of the part being scaffolded), and `spec_review` is not `FAIL` |
 | `sdd-review-code` | `02-spec.md`, `04` (of the part being reviewed) |
 | `sdd-done` | `02`, `03`, `04` and `05` for every part, and `spec_review` is not `FAIL` |
 | `sdd-archive` | `status: done` |
 
-For a split task, `sdd-scaffold` and `sdd-review-code` work on one part at a time: the part
-the user names, otherwise the first part that does not have the stage's artifact yet. Say
-which part you picked.
+For a split task, `sdd-review-code` works on one part at a time: the part the user names,
+otherwise the first part that does not have a code review yet. Say which part you picked.
 
 If `code_review` is `FAIL`, `sdd-done` tells the user and asks before recording delivery.
 A violated project invariant forces `FAIL` in every review stage.
@@ -271,7 +270,6 @@ outside a repository). Then:
 - Return each artifact as one fenced markdown block headed by its file name, and tell the
   user where to save it (`{tasks_dir}/{task-id}/02-spec.md`).
 - Skip `task.md` updates; mention the status the task would move to.
-- `sdd-scaffold` needs a repository. In chat mode, say so and stop.
 
 ---
 

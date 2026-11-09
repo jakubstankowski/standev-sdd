@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Spec-driven development workflow for AI coding agents.",
-    "version": "0.1.1"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "standev-sdd",
       "source": "./",
       "description": "Lightweight spec-driven development: raw task, spec, review gate, plan, code review and delivery manifest, saved as files in your repo.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "category": "development",
       "tags": ["sdd", "spec-driven-development", "planning", "code-review", "workflow"]
     }

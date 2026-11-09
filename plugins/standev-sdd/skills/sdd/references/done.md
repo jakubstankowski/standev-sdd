@@ -21,7 +21,31 @@ recording completion.
 2. Run the commands from the plan's Verification section (build, tests, lint) and record
    the actual outcome of each. A command you did not run is `Not run` — never `Passed`.
    In chat mode, ask the user for the outcomes and mark each as reported by the user.
-3. Write the manifest.
+3. Write the UI test scenarios (below). Every manifest has them.
+4. Write the manifest.
+
+## UI test scenarios
+
+Every manifest carries scenarios a tester follows to click through the UI and confirm the
+task works. They are written for a person, not a test runner.
+
+- Write one scenario for every acceptance criterion and every UI-visible requirement in
+  `02-spec.md`, plus one for every edge case and UI state the spec names (validation
+  errors, permission denied, empty, loading, error with retry).
+- Each scenario names what the tester needs before starting: the user role, the data that
+  must exist, feature flags, and the starting URL or screen.
+- Steps are numbered, one action each, and use the real route, screen, button and field
+  labels from the code or the translation files, matched against the mockups in `ui/`.
+  Never invent a label; if you cannot find one, describe the control and say so.
+- The expected result is something visible on screen: a message, a row, a state, a
+  disabled control. For an effect stored elsewhere (an email, an external dashboard), say
+  where the tester checks it.
+- Result is `Not run` unless someone actually clicked through: `Passed` or `Failed` only
+  when you did it yourself with a browser tool and saw it, or the user reports it (mark it
+  as reported by the user).
+- A task without UI of its own still gets scenarios through the screens where its effect
+  shows (a list, a detail page, a status badge). Only when no screen shows the change at
+  all, write `No UI path: {reason}` and list how the tester checks it instead.
 
 ## Rules
 
@@ -74,6 +98,17 @@ Facts only. If none, write "None."
 Anything in the code that is in neither the plan nor the spec, listed as "Additional
 implementation not covered by the original documents." If none, write "None."
 
+## UI Test Scenarios
+Always present; see "UI test scenarios" above.
+
+### UI-1 — {short title}
+- Covers: {acceptance criterion or requirement from 02}
+- Preconditions: {role, data, flags, starting URL}
+- Steps:
+  1. …
+- Expected: {what the tester sees}
+- Result: Not run
+
 ## Open Items
 Unfinished work and every unresolved finding carried over from the code review (from every
 part of a split task, marked with its part). For a
@@ -87,6 +122,7 @@ Update `task.md`: `status: done`, `updated`.
 
 - The Specification Coverage table
 - The Verification table
+- The UI test scenario titles with their results
 - The Open Items section
 - Offer, without doing it unasked, to post a summary comment to the tracker issue when a
   tracker MCP is connected

@@ -57,11 +57,9 @@ class RepositoryTest(BuiltSkillsTestCase):
         skill_md.write_text(skill_md.read_text(encoding="utf-8") + "\nSee `references/nowhere.md`.\n", encoding="utf-8")
         self.assertTrue(any("missing references/nowhere.md" in error for error in self.errors()))
 
-    def test_scaffold_is_not_invoked_implicitly(self):
-        yaml = (self.skills_dir / "sdd-scaffold" / "agents" / "openai.yaml").read_text(encoding="utf-8")
-        self.assertIn("allow_implicit_invocation: false", yaml)
-        skill_md = (self.skills_dir / "sdd-scaffold" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("disable-model-invocation: true", skill_md)
+    def test_scaffold_skill_is_gone(self):
+        self.assertNotIn("sdd-scaffold", SKILLS)
+        self.assertFalse((self.skills_dir / "sdd-scaffold").exists())
 
 
 class FrontmatterTest(unittest.TestCase):
@@ -111,6 +109,11 @@ class ExampleTaskTest(unittest.TestCase):
     def test_unknown_status_is_reported(self):
         self.replace_in_task_md("status: done", "status: finished")
         self.assertTrue(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_done_manifest_needs_ui_test_scenarios(self):
+        done = self.task_dir / "06-implementation-done.md"
+        done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")
+        self.assertTrue(any("UI Test Scenarios" in error for error in validate.check_task_folder(self.task_dir)))
 
     def test_done_task_needs_every_artifact(self):
         (self.task_dir / "05-code-review.md").unlink()

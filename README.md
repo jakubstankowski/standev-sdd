@@ -71,7 +71,7 @@ This is all you need, in a new project or an old one. No PRD, no tracker, no con
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | — implement — | `04` | source files |
 | 5 | `sdd-review-code` | source files + `02` + `04` | `05-code-review.md` |
-| 6 | `sdd-done` | source files + every artifact | `06-implementation-done.md` |
+| 6 | `sdd-done` | source files + every artifact | `06-implementation-done.md`, with UI test scenarios for a manual click-through |
 
 `sdd-plan` can only start when the spec review is not `FAIL`; the code review and the
 delivery manifest each need the stages before them.
@@ -86,7 +86,6 @@ Add these when they help; the six steps work without any of them.
 | `sdd-init` | `.sdd/config.yml`, `.sdd/context/*` | You want a different task folder, a tracker, project invariants or written-down conventions |
 | `sdd-project-review` | `_project/project-review.md` | A new project starts from a PRD: PASS/FAIL gate for the whole document |
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Split a reviewed PRD into a backlog ready to paste into the tracker |
-| `sdd-scaffold` | source files | You want everything built except the business logic, which you write |
 | `sdd-archive` | — | Move finished tasks to `_archive/` |
 | `sdd` | any of the above | One entry point that picks the stage; this is the file for ChatGPT and Claude.ai |
 
@@ -115,8 +114,7 @@ npx skills add jakubstankowski/standev-sdd
 ```
 
 The installer asks which agents and which skills to install. The skills land in the
-project, without a plugin prefix, so Claude Code calls them as `/sdd-spec`. Leave out
-`sdd-scaffold` if you do not want it.
+project, without a plugin prefix, so Claude Code calls them as `/sdd-spec`.
 
 ### Claude Code — plugin
 
@@ -139,7 +137,7 @@ codex plugin add standev-sdd@standev-sdd
 ```
 
 Start a new task in Codex and call `$sdd-spec PROJ-12`, or ask in plain words. Codex
-picks the skill from its description; `sdd-scaffold` runs only when called by name.
+picks the skill from its description.
 
 ### ChatGPT and Claude.ai — chat mode
 
@@ -154,8 +152,7 @@ picks the skill from its description; `sdd-scaffold` runs only when called by na
 
 A chat cannot see your repository. In chat mode the skill asks you to paste what a stage
 needs — the ticket, earlier artifacts, the PRD, or a diff for a code review — and returns
-each artifact as a markdown block with the path to save it under. Scaffolding needs a
-repository and is not available here. For the full pipeline on your files, use Claude
+each artifact as a markdown block with the path to save it under. For the full pipeline on your files, use Claude
 Code or Codex.
 
 ## Quick start
@@ -265,7 +262,7 @@ offers to remove the old `.claude/commands/` and `.claude/workflows/` files.
 | `/spec` | `sdd-spec` |
 | `/review-spec` | `sdd-review-spec` |
 | `/plan`, `/plan-fullstack` | `sdd-plan` |
-| `/scaffold` | `sdd-scaffold` |
+| `/scaffold` | removed; implement from the plan |
 | `/code-review` | `sdd-review-code` |
 | `/done` | `sdd-done` |
 

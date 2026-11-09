@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-11-09
+
+- `sdd-scaffold` is removed. Implement straight from the plan. Older `task.md` files with
+  `status: scaffolded` are read as `planned`.
+- `sdd-done` always writes UI test scenarios for a manual click-through: one per acceptance
+  criterion, edge case and UI state from the spec, with preconditions, numbered steps, the
+  expected result, and `Not run` until someone clicks through. Validation fails a manifest
+  without the `## UI Test Scenarios` section.
+
 ## 0.1.1 — 2026-10-23
 
 - Tasks can be split into parts: `04-implementation-plan-{a,b,…}.md` and
