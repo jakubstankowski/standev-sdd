@@ -7,6 +7,8 @@ depends_on: [PROJ-9]
 parts: []
 spec_review: PASS WITH ISSUES
 code_review: PASS WITH ISSUES
+candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e
+checks: NOT RUN
 source: https://shoply.youtrack.cloud/issue/PROJ-12
 created: 2026-10-12
 updated: 2026-10-21

@@ -27,3 +27,9 @@ language:
   artifacts: en
 
 base_branch: main
+
+# Commands every code review round runs on the reviewed commit.
+# Empty: the commands from the plan's Verification section are used.
+checks:
+  - npm run lint
+  - npm test

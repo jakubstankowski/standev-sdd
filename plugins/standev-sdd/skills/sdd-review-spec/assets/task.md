@@ -7,6 +7,8 @@ depends_on: []
 parts: []
 spec_review: null
 code_review: null
+candidate: null
+checks: null
 source: https://tracker.example.com/issue/PROJ-12
 created: 2026-01-01
 updated: 2026-01-01

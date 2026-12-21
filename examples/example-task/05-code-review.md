@@ -3,12 +3,42 @@
 ## Summary
 
 - Overall result: PASS WITH ISSUES
-- Justification: Second review, after the first one (2026-10-19) returned FAIL: remaining
-  quantity counted only succeeded refunds, so a refund stuck in `pending` left its units
-  refundable and a second refund could exceed what was paid. That is fixed and covered by
-  a test, as is the missing webhook test. Every planned file is present and all four
-  invariants hold. Two non-critical issues remain.
+- Round: 2 (re-review)
+- Reviewed commit: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e
+- Previous reviewed commit: 3f9c2a7d1b4e6f8a0c2d4e6f8a1b3c5d7e9f1a2b
+- Checks: NOT RUN
+- Justification: Both blockers from round 1 are fixed: remaining quantity now counts
+  pending refunds, and the webhook update has a test. Every planned file is present, all
+  four invariants hold and the automated checks pass. The manual Stripe check was not run.
+  Two non-critical issues remain.
 - Risk: high (human review required before merge)
+
+## Rounds
+
+| Round | Mode | Commit | Result | Checks | Date |
+|---|---|---|---|---|---|
+| 1 | initial | `3f9c2a7d1b4e` | FAIL | NOT RUN | 2026-10-19 |
+| 2 | re-review | `8b1e4d7a0c3f` | PASS WITH ISSUES | NOT RUN | 2026-10-21 |
+
+## Earlier Blockers
+
+| Blocker | Round | Status | Evidence |
+|---|---|---|---|
+| Remaining quantity counted only succeeded refunds, so a pending refund left its units refundable | 1 | Fixed | `createRefund.ts:58` sums `pending` and `succeeded` lines; `createRefund.test.ts` "counts pending refunds" |
+| No test for the `charge.refund.updated` webhook | 1 | Fixed | `stripeWebhook.test.ts` added |
+
+## Convergence
+
+Not a convergence round.
+
+## Checks
+
+| Command | Source | Outcome |
+|---|---|---|
+| `npm run build -w api && npm run build -w admin` | plan | Passed |
+| `npm test -w api -- refunds` | plan | Passed |
+| `npm test -w admin -- refund` | plan | Passed |
+| Manual refund in Stripe test mode | plan | Not run (manual, needs the user) |
 
 ## Project Invariant Violations
 

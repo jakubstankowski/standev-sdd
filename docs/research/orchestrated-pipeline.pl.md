@@ -1,6 +1,6 @@
 # standev-sdd jako sterowany pipeline — research i propozycja
 
-Status: szkic do decyzji. Nic z poniższego nie jest jeszcze zaimplementowane w skillach.
+Status: P1, P3 i P5 wdrożone na tej gałęzi (zob. CHANGELOG, „Unreleased”). Reszta to szkic do decyzji.
 
 ## 1. Skąd to
 

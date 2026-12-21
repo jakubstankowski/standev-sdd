@@ -4,9 +4,8 @@
 
 Partial refunds from the admin order page: a refund dialog and history in the admin
 panel, two endpoints, `Refund` and `RefundLine` tables, a `refund()` method on the
-payments gateway, and webhook handling for refund updates. Both non-critical findings
-of the second code review (inline error strings, the non-null assertion) were fixed
-before this manifest.
+payments gateway, and webhook handling for refund updates. The two non-critical findings of code review round 2
+are open items.
 
 ## Specification Coverage
 
@@ -76,12 +75,14 @@ before this manifest.
 
 ## Verification
 
-| Command | Outcome |
-|---|---|
-| `npm run build -w api && npm run build -w admin` | Passed |
-| `npm test -w api -- refunds` | Passed |
-| `npm test -w admin -- refund` | Passed |
-| Manual refund in Stripe test mode | Not run |
+Commit: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e
+
+| Command | Outcome | Where |
+|---|---|---|
+| `npm run build -w api && npm run build -w admin` | Passed | code review round 2 |
+| `npm test -w api -- refunds` | Passed | code review round 2 |
+| `npm test -w admin -- refund` | Passed | code review round 2 |
+| Manual refund in Stripe test mode | Not run | — |
 
 ## Deviations
 
@@ -170,3 +171,7 @@ None.
 
 - Human review required before merge (risk `high`).
 - Manual refund in Stripe test mode not run.
+- Code review round 2, non-critical: inline error strings in
+  `admin/src/features/orders/refund/RefundDialog.tsx:88` instead of `en.json`.
+- Code review round 2, non-critical: non-null assertion on `order.paymentIntentId` in
+  `api/src/modules/orders/refunds/createRefund.ts:41`.

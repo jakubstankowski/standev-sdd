@@ -29,7 +29,9 @@ in one round:
 3. `prd` — path to the product document, if the project has one
 4. `language.artifacts` — default `en`
 5. `source_of_truth` — the docs you found that every spec and plan should read
-6. Invariants — if `AGENTS.md` or `CLAUDE.md` has a section of non-negotiable rules,
+6. `checks` — the lint, test and build commands you found in the manifests, CI workflows
+   or `AGENTS.md`; every code review round runs them on the reviewed commit
+7. Invariants — if `AGENTS.md` or `CLAUDE.md` has a section of non-negotiable rules,
    propose `invariants: { source, section }` pointing at it; otherwise ask whether the
    project has any
 

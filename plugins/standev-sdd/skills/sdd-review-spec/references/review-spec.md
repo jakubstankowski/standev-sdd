@@ -71,7 +71,7 @@ Something missing but implied is a **gap**, not a new requirement.
 
 ### 8. Risk
 
-- Does `risk` in `task.md` match what the spec describes (core section 7)?
+- Does `risk` in `task.md` match what the spec describes (core section 8)?
 - Flag anything touching money, customer data or irreversible operations that is not
   marked `high`.
 

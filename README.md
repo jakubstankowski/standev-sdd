@@ -46,6 +46,10 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
   requirements and waits for your answers. The answers are recorded in the spec.
 - **Gates every step.** A spec review that fails blocks planning. A code review checks
   the code against the spec, the plan, your conventions and your invariants.
+- **Reviews a commit, not a branch.** Each code review round judges one commit, runs your
+  checks on it and records its SHA. The next round checks the earlier blockers first;
+  after two failures in a row it looks for the common cause. `sdd-done` refuses code that
+  changed after the review.
 - **Knows your invariants.** You list the rules that must never break — tenant
   isolation, approval before publishing, how secrets are handled — and every review
   checks each one by name. A violation is always a failure.
@@ -70,7 +74,7 @@ This is all you need, in a new project or an old one. No PRD, no tracker, no con
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | — implement — | `04` | source files |
-| 5 | `sdd-review-code` | source files + `02` + `04` | `05-code-review.md` |
+| 5 | `sdd-review-code` | the commit at `HEAD` + `02` + `04` | `05-code-review.md`: one round per run, with the checks run on that commit |
 | 6 | `sdd-done` | source files + every artifact | `06-implementation-done.md`, with UI test scenarios for a manual click-through |
 
 `sdd-plan` can only start when the spec review is not `FAIL`; the code review and the
@@ -164,7 +168,7 @@ In any project, with the skills installed, put the ticket text in
 /sdd-spec proj-12
 /sdd-review-spec proj-12
 /sdd-plan proj-12
-... implement ...
+... implement and commit ...
 /sdd-review-code proj-12
 /sdd-done proj-12
 ```

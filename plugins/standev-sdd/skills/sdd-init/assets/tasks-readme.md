@@ -15,7 +15,7 @@ pipeline. One folder per task, named with the tracker issue ID.
     ├── 02-spec.md                  technical specification
     ├── 03-spec-review.md           gate: does the spec hold up?
     ├── 04-implementation-plan.md   executable development checklist
-    ├── 05-code-review.md           gate: does the code hold up?
+    ├── 05-code-review.md           gate: does the reviewed commit hold up? one round per run
     ├── 06-implementation-done.md   delivery manifest
     └── ui/                         optional screenshots and mockups read by sdd-spec
 ```
@@ -31,7 +31,8 @@ sdd-spec proj-12            answer the clarifying questions, get 02-spec.md
 sdd-review-spec proj-12     gate — must not be FAIL before planning
 sdd-plan proj-12            single-concern or fullstack plan
 ... implement ...
-sdd-review-code proj-12     gate
+... commit ...
+sdd-review-code proj-12     gate on the commit at HEAD, runs the checks; fix, commit, repeat
 sdd-done proj-12            delivery manifest
 sdd-archive proj-12         move to _archive/ after merge
 ```

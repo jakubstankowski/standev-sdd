@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- A code review judges one commit. `sdd-review-code` records its full SHA as `candidate`
+  in `task.md` and as `Reviewed commit` in `05`, and refuses uncommitted code changes.
+- Each run of `sdd-review-code` is a review round. `05` gets a Rounds table and an Earlier
+  Blockers table; the mode is `initial`, `re-review` (earlier blockers first, then the
+  delta) or `convergence` (after `FAIL` on two different commits: find the common cause,
+  maybe go back to the plan). Only shown defects, broken invariants, missing required
+  proof and failing checks block.
+- Checks are part of every round: the new `checks` config key, otherwise the plan's
+  Verification commands, run on the reviewed commit, or a green CI run on the same SHA.
+  The result goes to `checks` in `task.md`; a failed check fails the round.
+- `sdd-done` stops when the code at `HEAD` differs from the reviewed commit (task
+  artifacts excluded) and takes check outcomes from the latest round instead of rerunning.
+- Validation checks `candidate` (a full SHA matching `Reviewed commit`) and `checks`.
+  Older folders without these keys stay valid.
+
 ## 0.2.0 — 2026-11-09
 
 - `sdd-scaffold` is removed. Implement straight from the plan. Older `task.md` files with

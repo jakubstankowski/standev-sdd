@@ -48,6 +48,10 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai i ChatGPT.
 - **Pilnuje każdego kroku.** Gdy review specyfikacji kończy się wynikiem FAIL, planowanie
   jest zablokowane. Code review sprawdza kod względem specyfikacji, planu, konwencji
   projektu i inwariantów.
+- **Ocenia commit, nie gałąź.** Każda runda code review ocenia jeden commit, uruchamia na
+  nim Twoje checki i zapisuje jego SHA. Kolejna runda najpierw sprawdza wcześniejsze
+  blokery, a po dwóch FAIL z rzędu szuka wspólnej przyczyny. `sdd-done` nie przyjmie
+  kodu, który zmienił się po review.
 - **Zna Twoje inwarianty.** Wpisujesz zasady, których nie wolno złamać: izolację
   tenantów, akceptację przed publikacją, sposób obchodzenia się z sekretami. Każde review
   sprawdza je po kolei, z nazwy. Naruszenie zawsze oznacza FAIL.
@@ -73,7 +77,7 @@ konfiguracyjnego:
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | — implementacja — | `04` | pliki źródłowe |
-| 5 | `sdd-review-code` | pliki źródłowe + `02` + `04` | `05-code-review.md` |
+| 5 | `sdd-review-code` | commit na `HEAD` + `02` + `04` | `05-code-review.md`: jedna runda na uruchomienie, z checkami na tym commicie |
 | 6 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` ze scenariuszami testowymi do przeklikania UI |
 
 `sdd-plan` ruszy dopiero wtedy, gdy review specyfikacji nie skończy się wynikiem `FAIL`.
@@ -168,7 +172,7 @@ W dowolnym projekcie z zainstalowanymi skillami wklej treść ticketu do
 /sdd-spec proj-12
 /sdd-review-spec proj-12
 /sdd-plan proj-12
-... implementacja ...
+... implementacja i commit ...
 /sdd-review-code proj-12
 /sdd-done proj-12
 ```

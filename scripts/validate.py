@@ -25,6 +25,8 @@ TASK_KEYS = {"id", "title", "status", "risk", "depends_on", "spec_review", "code
 TASK_STATUSES = {"fetched", "specified", "spec_reviewed", "planned", "scaffolded", "code_reviewed", "done", "archived"}
 REVIEW_RESULTS = {"null", "PASS", "PASS WITH ISSUES", "FAIL"}
 RISKS = {"null", "low", "medium", "high"}
+CHECK_RESULTS = {"null", "PASS", "FAIL", "NOT RUN"}
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 TASK_ARTIFACTS = ("00-raw-task.md", "02-spec.md", "03-spec-review.md", "04-implementation-plan.md", "05-code-review.md", "06-implementation-done.md")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
 
@@ -225,6 +227,11 @@ def check_task_folder(task_dir):
         errors.append(f"{where}/task.md: unknown status '{fields.get('status')}'")
     if fields.get("risk") not in RISKS:
         errors.append(f"{where}/task.md: unknown risk '{fields.get('risk')}'")
+    candidate = fields.get("candidate", "null")
+    if candidate != "null" and not FULL_SHA.match(candidate):
+        errors.append(f"{where}/task.md: candidate '{candidate}' is not a full commit SHA")
+    if fields.get("checks", "null") not in CHECK_RESULTS:
+        errors.append(f"{where}/task.md: unknown checks '{fields.get('checks')}'")
     status = fields.get("status")
     plan_parts, review_parts, part_errors = check_parts(task_dir, where, status)
     errors.extend(part_errors)
@@ -251,6 +258,11 @@ def check_task_folder(task_dir):
                 continue
             if not (task_dir / artifact).is_file():
                 errors.append(f"{where}: {artifact} is missing for a {status} task")
+    single_review = task_dir / "05-code-review.md"
+    if candidate != "null" and single_review.is_file():
+        reviewed = re.search(r"Reviewed commit:\s*([0-9a-f]{40})", single_review.read_text(encoding="utf-8"))
+        if not reviewed or reviewed.group(1) != candidate:
+            errors.append(f"{where}/task.md: candidate does not match the reviewed commit in 05-code-review.md")
     done_md = task_dir / "06-implementation-done.md"
     if done_md.is_file() and "\n## UI Test Scenarios" not in done_md.read_text(encoding="utf-8"):
         errors.append(f"{where}: 06-implementation-done.md has no '## UI Test Scenarios' section")

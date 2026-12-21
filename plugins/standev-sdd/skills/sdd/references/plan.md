@@ -93,7 +93,8 @@ Every edge case from the spec, mapped to where it is handled.
 |---|---|---|
 
 ## 9. Verification
-Exact commands and manual checks that prove the task is done.
+Exact commands and manual checks that prove the task is done. When the config has no
+`checks`, every code review round runs these commands on the reviewed commit.
 
 ## 10. Risks
 Anything ambiguous, risky, or likely to need a decision. If none, write "None."
@@ -114,4 +115,4 @@ executable as a development checklist.
 - A bullet list of every planned file (created or modified), so the scope can be checked
 - The Tests table
 - The Risks section
-- Next: implement, then `sdd-review-code {task-id}`
+- Next: implement, commit, then `sdd-review-code {task-id}`

@@ -14,13 +14,24 @@ recording completion.
 - If `code_review` is `FAIL`, tell the user and ask whether to record delivery anyway.
 - A split task gets one manifest covering every part. Each part needs its plan and its code
   review; if a part has no code review yet, stop and name it.
+- The code must be the code that was reviewed (core section 7). `HEAD` must hold the same
+  code as `candidate` in `task.md` (or the `Reviewed commit` of the latest round in `05`),
+  and no file outside the task folder may have uncommitted changes. If not, stop: the
+  review and the checks are for other code. Show both SHAs, the files that differ and the
+  commits in between (`git log --oneline {candidate}..HEAD`), and name
+  `sdd-review-code {task-id}` for a new round. For a split task, every part's latest
+  reviewed commit must also be an ancestor of `HEAD` (`git merge-base --is-ancestor`).
+- If `checks` is `FAIL`, treat it like a failed code review: tell the user and ask.
 
 ## Steps
 
 1. Find and read the changed files the same way `sdd-review-code` does.
-2. Run the commands from the plan's Verification section (build, tests, lint) and record
-   the actual outcome of each. A command you did not run is `Not run` — never `Passed`.
-   In chat mode, ask the user for the outcomes and mark each as reported by the user.
+2. Take the outcomes of the checks from the Checks table of the latest round in `05`
+   (of every part, for a split task): they were run on the code that is now at `HEAD`, so
+   do not run them again. Run only a command from the plan's Verification section that
+   the review did not run, and record its actual outcome. A command nobody ran is
+   `Not run` — never `Passed`. In chat mode, ask the user for the outcomes and mark each
+   as reported by the user.
 3. Write the UI test scenarios (below). Every manifest has them.
 4. Write the manifest.
 
@@ -87,9 +98,12 @@ Migrations per database, or "None."
 |---|---|---|
 
 ## Verification
-| Command | Outcome |
-|---|---|
-(Passed / Failed / Not run)
+Commit: {full SHA of HEAD, or "not matched to a commit (chat mode)"}
+
+| Command | Outcome | Where |
+|---|---|---|
+(Outcome: Passed / Failed / Not run. Where: code review round {n}, CI (link), or this
+stage.)
 
 ## Deviations
 Facts only. If none, write "None."
@@ -121,7 +135,7 @@ Update `task.md`: `status: done`, `updated`.
 ## Report to the user
 
 - The Specification Coverage table
-- The Verification table
+- The commit the manifest covers and the Verification table
 - The UI test scenario titles with their results
 - The Open Items section
 - Offer, without doing it unasked, to post a summary comment to the tracker issue when a

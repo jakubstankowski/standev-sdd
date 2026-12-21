@@ -110,6 +110,23 @@ class ExampleTaskTest(unittest.TestCase):
         self.replace_in_task_md("status: done", "status: finished")
         self.assertTrue(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
 
+    def test_short_candidate_is_reported(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e", "candidate: 8b1e4d7")
+        self.assertTrue(any("not a full commit SHA" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_candidate_must_match_the_reviewed_commit(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e", "candidate: " + "0" * 40)
+        self.assertTrue(any("does not match the reviewed commit" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_unknown_checks_result_is_reported(self):
+        self.replace_in_task_md("checks: NOT RUN", "checks: GREEN")
+        self.assertTrue(any("unknown checks" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_task_without_candidate_keys_is_valid(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e\n", "")
+        self.replace_in_task_md("checks: NOT RUN\n", "")
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
     def test_done_manifest_needs_ui_test_scenarios(self):
         done = self.task_dir / "06-implementation-done.md"
         done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")
