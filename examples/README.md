@@ -15,6 +15,7 @@ before merge.
 ## The project's `.sdd/config.yml`
 
 ```yaml
+sdd_version: 0.3
 tasks_dir: docs/tasks
 task_id_case: lower
 tracker:

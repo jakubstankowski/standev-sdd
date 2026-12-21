@@ -29,6 +29,7 @@ Match the user's request to one stage, then follow that stage's reference file e
 | archive finished tasks | `references/archive.md` |
 | take a task as far as it can go without them, or run several tasks | `references/run.md` |
 | create or update the project conventions, or decide convention candidates | `references/conventions.md` |
+| update a repository set up with an older standev-sdd | `references/update.md` |
 
 If the user names a task but no stage ("continue PROJ-12", "what's next for PROJ-12"),
 read its `task.md` (or infer the status, core section 4) and propose the next stage

@@ -284,3 +284,38 @@ class ConventionsTest(unittest.TestCase):
         path = self.dir / "conventions.md"
         path.write_text(path.read_text(encoding="utf-8").split("## Rules")[0], encoding="utf-8")
         self.assertTrue(any("no '## Rules' section" in error for error in self.errors()))
+
+
+class VersionTest(unittest.TestCase):
+    def setUp(self):
+        self.shared = Path(tempfile.mkdtemp()) / "shared"
+        shutil.copytree(SHARED, self.shared)
+
+    def tearDown(self):
+        shutil.rmtree(self.shared.parent, ignore_errors=True)
+
+    def edit(self, rel, old, new):
+        path = self.shared / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def test_versions_agree(self):
+        self.assertEqual(validate.check_versions(self.shared), [])
+
+    def test_core_version_must_match_the_manifest(self):
+        self.edit("core.md", "standev-sdd **0.3**", "standev-sdd **0.2**")
+        self.assertTrue(any("core.md" in error for error in validate.check_versions(self.shared)))
+
+    def test_config_template_version_must_match(self):
+        self.edit("templates/config.yml", "sdd_version: 0.3", "sdd_version: 0.2")
+        self.assertTrue(any("config.yml" in error for error in validate.check_versions(self.shared)))
+
+    def test_update_stage_needs_a_row_for_this_version(self):
+        self.edit("stages/update.md", "| 0.3 |", "| 0.2 |")
+        self.assertTrue(any("update.md" in error for error in validate.check_versions(self.shared)))
+
+    def test_update_skill_is_registered(self):
+        self.assertIn("sdd-update", SKILLS)
+        self.assertIn("update", SKILLS["sdd-init"]["stages"])
+        self.assertIn("update", SKILLS["sdd"]["stages"])

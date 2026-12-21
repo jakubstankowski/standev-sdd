@@ -58,6 +58,7 @@ below, tell the user once that `sdd-init` creates the file, and continue.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `sdd_version` | none | The standev-sdd version the repository was set up or last updated for, as MAJOR.MINOR |
 | `tasks_dir` | `docs/tasks` | One folder per task lives here |
 | `archive_dir` | `{tasks_dir}/_archive` | Where `sdd-archive` moves finished tasks |
 | `project_dir` | `{tasks_dir}/_project` | Project review and breakdown output |
@@ -87,6 +88,20 @@ Default `context`, in order, skipping files that do not exist:
 
 Never invent a config value. If a stage needs a value that is missing (for example
 `prd` for `sdd-project-review`), ask the user for it.
+
+### Versions
+
+These rules are standev-sdd **0.3**. Before a stage's own steps, compare `sdd_version`
+with that, MAJOR.MINOR as numbers:
+
+- Higher: the repository was set up with a newer standev-sdd than these skills, and they
+  could damage its files. Stop and ask the user to update the skills; `sdd-update`
+  explains how.
+- Missing or lower: continue. Older task folders are read as sections 4 and 8 say.
+  Mention once per conversation that `sdd-update` brings the repository up to date.
+
+Only `sdd-init` and `sdd-update` write `sdd_version`. In chat mode there is no config;
+skip the check.
 
 ---
 

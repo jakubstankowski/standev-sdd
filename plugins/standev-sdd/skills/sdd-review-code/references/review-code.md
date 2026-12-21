@@ -36,6 +36,9 @@ In repository mode:
 3. Read the existing `05` file of this task (or of this part), if any. Its `Rounds` table
    gives the round number, the previous reviewed commit and the earlier results.
    - No earlier round: this is round 1, mode `initial`.
+   - An older `05` without a `Rounds` table (written before review rounds existed): record
+     it as round 1 with commit `unknown`, read its critical findings as earlier blockers,
+     and make this round 2, mode `re-review`.
    - The candidate holds the same code as the latest round's commit (core section 7):
      nothing changed since that round. Say so and stop, unless the user asks for another
      round anyway.

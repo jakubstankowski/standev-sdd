@@ -1,3 +1,7 @@
+# The standev-sdd version this repository was set up or last updated for.
+# Skills older than this stop instead of changing files; sdd-update raises it.
+sdd_version: 0.3
+
 tasks_dir: docs/tasks
 archive_dir: docs/tasks/_archive
 project_dir: docs/tasks/_project

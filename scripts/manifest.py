@@ -5,7 +5,7 @@ SHARED = ROOT / "shared"
 SKILLS_DIR = ROOT / "plugins" / "standev-sdd" / "skills"
 DIST = ROOT / "dist"
 BUNDLE_SKILL = "sdd"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 ALL_STAGES = [
     "init",
@@ -25,6 +25,7 @@ ALL_STAGES = [
     "archive",
     "run",
     "conventions",
+    "update",
 ]
 
 ALL_TEMPLATES = [
@@ -48,7 +49,7 @@ SKILLS = {
         "implicit": True,
     },
     "sdd-init": {
-        "stages": ["init"],
+        "stages": ["init", "update"],
         "templates": [
             "config.yml",
             "task.md",
@@ -156,6 +157,14 @@ SKILLS = {
         "display_name": "SDD: conventions",
         "short_description": "Keep numbered project conventions and decide candidates",
         "default_prompt": "Use $sdd-conventions to turn the convention candidates from our reviews into rules.",
+        "implicit": True,
+    },
+    "sdd-update": {
+        "stages": ["update"],
+        "templates": ["config.yml", "task.md"],
+        "display_name": "SDD: update",
+        "short_description": "Update a repository to the installed standev-sdd version",
+        "default_prompt": "Use $sdd-update to bring this repository up to the installed standev-sdd version.",
         "implicit": True,
     },
     "sdd-run": {

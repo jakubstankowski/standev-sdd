@@ -9,7 +9,8 @@ explain that setup needs a repository and stop.
 Read, when present:
 
 - `.sdd/config.yml` — if it exists, this is an update: show the current values and ask
-  what to change instead of starting over
+  what to change instead of starting over. If its `sdd_version` is missing or lower than
+  these rules (core section 2, Versions), follow `references/update.md` first
 - `AGENTS.md`, `CLAUDE.md`, `README.md`, `CONTRIBUTING.md`
 - Package and build manifests (`package.json`, `*.csproj`, `pyproject.toml`, `go.mod`,
   `pom.xml`, `Cargo.toml` and similar) to identify the stack
@@ -53,7 +54,8 @@ to `.sdd/context/` as they are, rather than drafting new ones.
 List every file you will create or change, with a one-line purpose each, and wait for a
 yes. Then write:
 
-- `.sdd/config.yml` from `assets/config.yml`
+- `.sdd/config.yml` from `assets/config.yml`, with `sdd_version` set to the version of
+  these rules
 - `.sdd/context/role.md`, `rules.md`, `conventions.md`
 - `{tasks_dir}/README.md` from `assets/tasks-readme.md`, unless one already exists
 

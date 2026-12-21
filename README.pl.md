@@ -118,6 +118,7 @@ Dokładasz je, kiedy się przydają. Siedem kroków działa bez nich.
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Dzielisz sprawdzony PRD na backlog do wklejenia w trackerze |
 | `sdd-archive` | — | Przenosisz skończone zadania do `_archive/` |
 | `sdd-conventions` | `.sdd/context/conventions.md`, `.sdd/conventions-log.md` | Spisujesz numerowane zasady kodu z tego, co już jest w kodzie, albo zamieniasz kandydatów z review na zasady, które akceptujesz |
+| `sdd-update` | `.sdd/config.yml` | Repozytorium było ustawione starszą wersją standev-sdd |
 | `sdd` | każdy z powyższych | Jeden punkt wejścia, który sam wybiera etap. Ten plik wgrywasz do ChatGPT i Claude.ai |
 
 Pełny łańcuch dla projektu, który zaczyna się od PRD:
@@ -126,6 +127,15 @@ Pełny łańcuch dla projektu, który zaczyna się od PRD:
 PRD ─► sdd-project-review ─► sdd-task-breakdown ─► tickety ─► sdd-fetch-tasks
     ─► siedem kroków ─► sdd-archive
 ```
+
+## Aktualizacja
+
+Zaktualizuj skille tą samą komendą, którą je instalowałeś, a potem uruchom `sdd-update`
+w repozytorium. Porównuje `sdd_version` z `.sdd/config.yml` z zainstalowanymi skillami,
+pokazuje nowe klucze configu i to, co zmienia się dla zadań w toku, a config zapisuje po
+Twoim „tak”. Foldery zadań nie wymagają zmian. Skille powinien zaktualizować każdy, kto
+pracuje w repozytorium: skill starszy niż `sdd_version` repozytorium zatrzymuje się,
+zamiast zmieniać pliki. Co zmieniło się w każdej wersji, jest w [CHANGELOG](CHANGELOG.md).
 
 ## Wybierz platformę
 

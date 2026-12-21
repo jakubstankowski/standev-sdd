@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD: update"
+  short_description: "Update a repository to the installed standev-sdd version"
+  default_prompt: "Use $sdd-update to bring this repository up to the installed standev-sdd version."
+policy:
+  allow_implicit_invocation: true

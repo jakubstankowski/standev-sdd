@@ -133,6 +133,27 @@ def load_json(path, errors):
         return None
 
 
+def short_version(version):
+    return ".".join(version.split(".")[:2])
+
+
+def check_versions(shared_dir):
+    errors = []
+    current = short_version(VERSION)
+    core = (shared_dir / "core.md").read_text(encoding="utf-8")
+    marker = re.search(r"These rules are standev-sdd \*\*(\d+\.\d+)\*\*", core)
+    if not marker or marker.group(1) != current:
+        errors.append(f"shared/core.md: the Versions section must say standev-sdd **{current}**")
+    config = (shared_dir / "templates" / "config.yml").read_text(encoding="utf-8")
+    setting = re.search(r"^sdd_version: (\S+)$", config, re.MULTILINE)
+    if not setting or setting.group(1) != current:
+        errors.append(f"shared/templates/config.yml: sdd_version must be {current}")
+    update = shared_dir / "stages" / "update.md"
+    if update.is_file() and not re.search(rf"^\| {re.escape(current)} \|", update.read_text(encoding="utf-8"), re.MULTILINE):
+        errors.append(f"shared/stages/update.md: no row for {current} in the table of changes")
+    return errors
+
+
 def check_manifests(root):
     errors = []
     claude_plugin = load_json(root / ".claude-plugin" / "plugin.json", errors)
@@ -388,6 +409,7 @@ def collect_errors(root=ROOT, skills_dir=SKILLS_DIR, shared_dir=SHARED, dist=DIS
         if (skills_dir / name).is_dir():
             errors.extend(check_skill(skills_dir, name))
     errors.extend(check_stages(shared_dir))
+    errors.extend(check_versions(shared_dir))
     errors.extend(check_manifests(root))
     errors.extend(check_bundle(dist / f"{BUNDLE_SKILL}.skill", skills_dir))
     errors.extend(check_examples(root))

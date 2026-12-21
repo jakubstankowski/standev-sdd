@@ -112,6 +112,7 @@ Add these when they help; the seven steps work without any of them.
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Split a reviewed PRD into a backlog ready to paste into the tracker |
 | `sdd-archive` | — | Move finished tasks to `_archive/` |
 | `sdd-conventions` | `.sdd/context/conventions.md`, `.sdd/conventions-log.md` | Draft numbered coding rules from your code, or turn the convention candidates that reviews left into rules you accept |
+| `sdd-update` | `.sdd/config.yml` | The repository was set up with an older standev-sdd |
 | `sdd` | any of the above | One entry point that picks the stage; this is the file for ChatGPT and Claude.ai |
 
 The full chain, for a project that starts from a PRD:
@@ -120,6 +121,15 @@ The full chain, for a project that starts from a PRD:
 PRD ─► sdd-project-review ─► sdd-task-breakdown ─► tickets ─► sdd-fetch-tasks
     ─► the seven steps ─► sdd-archive
 ```
+
+## Updating
+
+Update the skills with the command you installed them with, then run `sdd-update` in the
+repository. It compares `sdd_version` in `.sdd/config.yml` with the installed skills,
+lists the new config keys and what changes for tasks in progress, and writes the config
+after your yes. Task folders need no change. Everyone working in the repository should
+update the skills: a skill older than the repository's `sdd_version` stops instead of
+changing files. What changed in each version is in the [CHANGELOG](CHANGELOG.md).
 
 ## Choose your platform
 

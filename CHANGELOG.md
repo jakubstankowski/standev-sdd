@@ -1,7 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-21
 
+### Upgrading from 0.2
+
+1. Everyone who works in the repository updates the skills first (`npx skills add
+   jakubstankowski/standev-sdd` again, the plugin manager, or a new `sdd.skill`). A 0.2
+   `sdd-review-code` overwrites the review rounds and merge approvals of 0.3.
+2. Run `sdd-update`. It adds `checks`, `branch_pattern`, `run` and `sdd_version: 0.3`
+   to `.sdd/config.yml` after your yes, and lists what changes for tasks in progress.
+3. Optionally run `sdd-conventions` to number the rules in `conventions.md`. Unnumbered
+   conventions keep working as guidance.
+
+Task folders need no change. A planned task without a plan review goes to
+`sdd-review-plan` next; a later one asks once whether to continue without it. An old
+`05` without a Rounds table becomes round 1 of the next review.
+
+### Changes
+
+- Versioning: `sdd_version` in `.sdd/config.yml` records the version a repository was set
+  up or updated for. A skill older than that stops instead of changing files. New skill
+  `sdd-update` compares the versions, says how to update the skills, and updates the
+  config; `sdd-init` writes `sdd_version` and hands an older config to it.
 - Numbered project conventions (core section 14). Rules in
   `.sdd/context/conventions.md` sit under `## Rules` as `C-1`, `C-2`… with a rule, reason,
   example, severity (`blocker` or `issue`) and status; numbers are never reused. Plans
