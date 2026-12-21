@@ -260,6 +260,6 @@ On `FAIL`, do not ask.
 - The number of critical issues, and how many earlier blockers are still open
 - The Recommendation
 - The merge approval question, or that a `FAIL` round cannot be approved
-- Next: fix, commit and re-run `sdd-review-code` (a new round), go back to `sdd-plan`
+- Next: `sdd-implement {task-id}` in fix mode, then `sdd-review-code` (a new round), go back to `sdd-plan`
   after a convergence round that says so, review the next part, or `sdd-done {task-id}`
   once every part is reviewed — without new commits after the last round

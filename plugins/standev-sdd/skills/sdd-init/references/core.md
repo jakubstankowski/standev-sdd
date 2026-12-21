@@ -14,11 +14,13 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
           ┌──────────────────────────────────────────────────────────┘
           ▼
    sdd-fetch-tasks ─► sdd-spec ─► sdd-review-spec ─► sdd-plan ─► sdd-review-plan
-          ─► [plan approval] ─► implement and commit ─► sdd-review-code (rounds)
+          ─► [plan approval] ─► sdd-implement ─► sdd-review-code (rounds)
           ─► [merge approval] ─► sdd-done ─► merge by a person ─► sdd-archive
 ```
 
-`[…]` marks a decision only a person makes (section 8).
+`[…]` marks a decision only a person makes (section 8). `sdd-run` drives a task through
+these stages on its own, with the correction loops, and stops only at a decision, a
+blocking question or a spent budget.
 
 | Stage | Skill | Reads | Writes |
 |---|---|---|---|
@@ -29,10 +31,11 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
 | 2. Spec review | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3. Plan | `sdd-plan` | `02` + `03` (+ `04-plan-review.md` when correcting) | `04-implementation-plan.md` |
 | 3b. Plan review | `sdd-review-plan` | `02` + `03` + `04` + the code it names | `04-plan-review.md`, then the plan approval |
-| 4. Implement | — (the developer or the agent) | the approved `04` | commits |
+| 4. Implement | `sdd-implement` (or a developer) | the approved `04`, in fix mode the failed round of `05` | commits on a task branch, checkpoint in `task.md` |
 | 5. Code review | `sdd-review-code` | the candidate commit + `02` + `04` | `05-code-review.md`, one round per run, with checks and the merge approval |
 | 6. Done | `sdd-done` | source + all artifacts + `ui/` | `06-implementation-done.md` with UI test scenarios |
 | Archive | `sdd-archive` | `task.md` | moves the folder to `{archive_dir}` |
+| Controller | `sdd-run` | `task.md` of each task | runs the stages above until a stop |
 
 There is no `01-`. The numbering is kept from the original template so existing task
 folders stay valid.
@@ -65,6 +68,10 @@ below, tell the user once that `sdd-init` creates the file, and continue.
 | `language.artifacts` | `en` | Language of every file written under `tasks_dir` |
 | `base_branch` | `main` | Base ref for finding changed files |
 | `checks` | `[]` | Commands that must pass on the candidate commit (section 7) |
+| `branch_pattern` | `sdd/{task-id}` | Branch `sdd-implement` creates when it starts on `base_branch` |
+| `run.max_spec_rounds` | `2` | Spec reviews `sdd-run` tries before it stops |
+| `run.max_plan_rounds` | `2` | Plan reviews `sdd-run` tries before it stops |
+| `run.max_code_rounds` | `3` | Code review rounds `sdd-run` tries before it stops |
 
 Default `context`, in order, skipping files that do not exist:
 
@@ -165,6 +172,7 @@ archived_at: null
 | `spec_reviewed` | `sdd-review-spec` | `03-spec-review.md` exists; result in `spec_review` |
 | `planned` | `sdd-plan` | `04-implementation-plan.md` exists |
 | `plan_reviewed` | `sdd-review-plan` | `04-plan-review.md` exists; result in `plan_review` |
+| `implemented` | `sdd-implement` | the plan (or the fixes) is committed and its checks pass; checkpoint in `task.md` |
 | `code_reviewed` | `sdd-review-code` | `05-code-review.md` exists; result in `code_review` |
 | `done` | `sdd-done` | `06-implementation-done.md` exists |
 | `archived` | `sdd-archive` | folder moved to `archive_dir` |
@@ -195,7 +203,11 @@ would change and ask before overwriting. Rewriting `02-spec.md` makes `03` and l
 artifacts stale: set `status` back to `specified`, clear `spec_review`, and tell the user
 which artifacts now need to be regenerated. Apply the same rule to every later stage.
 `sdd-review-code` is the exception: a new run adds a review round to `05` instead of
-overwriting it (section 7), so it does not ask.
+overwriting it (section 7), so it does not ask. Under `sdd-run`, an author stage that
+corrects its own artifact after a failed review does not ask either.
+
+**The body of `task.md`** below the frontmatter is free text, except the
+`## Implementation checkpoint` section, which `sdd-implement` replaces on every run.
 
 ---
 
@@ -211,6 +223,7 @@ is missing or which result blocks it, and name the skill that unblocks it.
 | `sdd-review-spec` | `00-raw-task.md`, `02-spec.md` |
 | `sdd-plan` | `02-spec.md`, `03-spec-review.md`, and `spec_review` is not `FAIL` |
 | `sdd-review-plan` | `02-spec.md`, `03-spec-review.md`, `04` for every part, and `spec_review` is not `FAIL` |
+| `sdd-implement` | `02-spec.md`, `04` (of the part), `plan_review` is not `FAIL`, and `plan_approval` is set (section 8) |
 | `sdd-review-code` | `02-spec.md`, `04` (of the part being reviewed), `plan_review` is not `FAIL`, and `plan_approval` is set (section 8) |
 | `sdd-done` | `02`, `03`, `04` and `05` for every part, `spec_review` and `plan_review` are not `FAIL`, `plan_approval` is set, and the candidate matches the code (section 7) |
 | `sdd-archive` | `status: done` |
@@ -326,6 +339,8 @@ Rules for both:
   existed: say that the plan was never reviewed and approved, and continue only after the
   user says so.
 - In chat mode, ask the same questions and give the user the lines to put in `task.md`.
+- Under `sdd-run`, a stage does not ask: it returns the question to the controller, which
+  asks the user and records the answer by these rules.
 
 ---
 

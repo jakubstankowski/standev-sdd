@@ -157,6 +157,16 @@ class ExampleTaskTest(unittest.TestCase):
             self.replace_in_task_md(line, "")
         self.assertEqual(validate.check_task_folder(self.task_dir), [])
 
+    def test_implemented_status_is_known(self):
+        self.replace_in_task_md("status: done", "status: implemented")
+        self.assertFalse(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_run_and_implement_skills_are_registered(self):
+        for name in ("sdd-implement", "sdd-run"):
+            self.assertIn(name, SKILLS)
+        self.assertIn("implement", SKILLS["sdd"]["stages"])
+        self.assertIn("run", SKILLS["sdd"]["stages"])
+
     def test_done_manifest_needs_ui_test_scenarios(self):
         done = self.task_dir / "06-implementation-done.md"
         done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")

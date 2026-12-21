@@ -20,8 +20,10 @@
     "./plugins/standev-sdd/skills/sdd-review-spec",
     "./plugins/standev-sdd/skills/sdd-plan",
     "./plugins/standev-sdd/skills/sdd-review-plan",
+    "./plugins/standev-sdd/skills/sdd-implement",
     "./plugins/standev-sdd/skills/sdd-review-code",
     "./plugins/standev-sdd/skills/sdd-done",
-    "./plugins/standev-sdd/skills/sdd-archive"
+    "./plugins/standev-sdd/skills/sdd-archive",
+    "./plugins/standev-sdd/skills/sdd-run"
   ]
 }

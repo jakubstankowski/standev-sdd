@@ -154,4 +154,4 @@ On `FAIL`, do not ask: say that implementation is blocked and that the plan goes
 - The Spec Coverage rows that are Partial or Missing
 - Every critical issue
 - The approval question, or on `FAIL` the way back to `sdd-plan {task-id}`
-- Next, once approved: implement, commit, then `sdd-review-code {task-id}`
+- Next, once approved: `sdd-implement {task-id}`, then `sdd-review-code {task-id}`

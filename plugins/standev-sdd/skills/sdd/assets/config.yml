@@ -33,3 +33,12 @@ base_branch: main
 checks:
   - npm run lint
   - npm test
+
+# Branch sdd-implement creates when it starts on base_branch.
+branch_pattern: sdd/{task-id}
+
+# How many correction rounds sdd-run tries before it stops and asks.
+run:
+  max_spec_rounds: 2
+  max_plan_rounds: 2
+  max_code_rounds: 3

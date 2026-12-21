@@ -120,4 +120,5 @@ executable as a development checklist.
 - A bullet list of every planned file (created or modified), so the scope can be checked
 - The Tests table
 - The Risks section
-- Next: `sdd-review-plan {task-id}`, then implement and commit once the plan is approved
+- Next: `sdd-review-plan {task-id}`, then `sdd-implement {task-id}` once the plan is
+  approved

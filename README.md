@@ -77,7 +77,7 @@ This is all you need, in a new project or an old one. No PRD, no tracker, no con
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | `sdd-review-plan` | `02` + `03` + `04` | `04-plan-review.md`, then asks you to approve the plan |
-| 5 | — implement and commit — | the approved `04` | commits |
+| 5 | `sdd-implement` | the approved `04`, or the failed review round | commits on a task branch, a checkpoint in `task.md` |
 | 6 | `sdd-review-code` | the commit at `HEAD` + `02` + `04` | `05-code-review.md`: one round per run, with the checks run on that commit |
 | 7 | `sdd-done` | source files + every artifact | `06-implementation-done.md`, with UI test scenarios for a manual click-through |
 
@@ -85,6 +85,15 @@ This is all you need, in a new project or an old one. No PRD, no tracker, no con
 review that is not `FAIL` and your approval of the plan; the delivery manifest needs the
 stages before it. Two steps are yours alone: approving the plan, and approving a reviewed
 commit for merge. The skills ask for both and record your answer, never decide it.
+
+### One command: `sdd-run`
+
+`sdd-run proj-12` drives the task through these steps on its own. It runs every review in a
+fresh subagent where your agent can start one, sends a failed spec, plan or code review
+back to its author, and retries within a budget (`run` in the config). It stops only when
+you are needed: blocking questions, a proposed split, plan approval, merge approval, a
+spent budget or a blocker. `sdd-run all` works through every open task in dependency
+order and reports every stop together.
 
 ### Optional extras
 
@@ -175,7 +184,7 @@ In any project, with the skills installed, put the ticket text in
 /sdd-review-spec proj-12
 /sdd-plan proj-12
 /sdd-review-plan proj-12
-... implement and commit ...
+/sdd-implement proj-12
 /sdd-review-code proj-12
 /sdd-done proj-12
 ```

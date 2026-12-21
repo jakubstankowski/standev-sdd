@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New skill `sdd-implement`: implements the approved plan as commits on a task branch
+  (`branch_pattern`, default `sdd/{task-id}`), runs the checks after each step, never
+  pushes or merges, and replaces an `Implementation checkpoint` in `task.md` with outcome
+  `ready`, `continue` or `blocked`. Fix mode fixes only the open blockers of the latest
+  failed review round; resume mode continues from the checkpoint. New status
+  `implemented`.
+- New skill `sdd-run`: a controller that drives one or more tasks through the pipeline,
+  runs reviews in fresh subagents where the harness allows, retries the spec, plan and
+  code loops within budgets (`run.max_*_rounds`), and stops only for a person's decision,
+  a spent budget or a blocker. Stages under `sdd-run` return their questions to it
+  instead of asking.
 - New skill `sdd-review-plan`: a gate between the plan and the implementation. It writes
   `04-plan-review.md` (spec coverage, executability, invariants with their tests, checks,
   size, risk) with PASS, PASS WITH ISSUES or FAIL, and sets `status: plan_reviewed`. One

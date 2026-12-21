@@ -19,9 +19,11 @@ ALL_STAGES = [
     "plan-backend",
     "plan-frontend",
     "review-plan",
+    "implement",
     "review-code",
     "done",
     "archive",
+    "run",
 ]
 
 ALL_TEMPLATES = [
@@ -115,6 +117,14 @@ SKILLS = {
         "default_prompt": "Use $sdd-review-plan to review the implementation plan of PROJ-12.",
         "implicit": True,
     },
+    "sdd-implement": {
+        "stages": ["implement"],
+        "templates": ["task.md"],
+        "display_name": "SDD: implement",
+        "short_description": "Implement an approved plan as commits",
+        "default_prompt": "Use $sdd-implement to implement the approved plan of PROJ-12.",
+        "implicit": True,
+    },
     "sdd-review-code": {
         "stages": ["review-code"],
         "templates": ["task.md"],
@@ -137,6 +147,14 @@ SKILLS = {
         "display_name": "SDD: archive",
         "short_description": "Move finished tasks to the archive",
         "default_prompt": "Use $sdd-archive to archive every finished task.",
+        "implicit": True,
+    },
+    "sdd-run": {
+        "stages": ALL_STAGES,
+        "templates": ALL_TEMPLATES,
+        "display_name": "SDD: run",
+        "short_description": "Drive tasks through the pipeline to the next decision",
+        "default_prompt": "Use $sdd-run to take PROJ-12 as far as it can go without me.",
         "implicit": True,
     },
 }

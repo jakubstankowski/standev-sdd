@@ -1,0 +1,44 @@
+tasks_dir: docs/tasks
+archive_dir: docs/tasks/_archive
+project_dir: docs/tasks/_project
+prd: docs/PRD.md
+task_id_case: lower
+
+tracker:
+  type: paste
+  project: PROJ
+  issue_url: https://tracker.example.com/issue/{ISSUE_ID}
+
+context:
+  - .sdd/context/role.md
+  - .sdd/context/rules.md
+  - .sdd/context/conventions.md
+
+source_of_truth:
+  - docs/ARCHITECTURE.md
+  - docs/decisions/*.md
+
+invariants:
+  source: .sdd/context/rules.md
+  section: Non-negotiable invariants
+
+language:
+  conversation: auto
+  artifacts: en
+
+base_branch: main
+
+# Commands every code review round runs on the reviewed commit.
+# Empty: the commands from the plan's Verification section are used.
+checks:
+  - npm run lint
+  - npm test
+
+# Branch sdd-implement creates when it starts on base_branch.
+branch_pattern: sdd/{task-id}
+
+# How many correction rounds sdd-run tries before it stops and asks.
+run:
+  max_spec_rounds: 2
+  max_plan_rounds: 2
+  max_code_rounds: 3

@@ -80,7 +80,7 @@ konfiguracyjnego:
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
 | 4 | `sdd-review-plan` | `02` + `03` + `04` | `04-plan-review.md`, potem pyta o akceptację planu |
-| 5 | — implementacja i commit — | zaakceptowany `04` | commity |
+| 5 | `sdd-implement` | zaakceptowany `04` albo runda review z FAIL | commity na gałęzi taska, checkpoint w `task.md` |
 | 6 | `sdd-review-code` | commit na `HEAD` + `02` + `04` | `05-code-review.md`: jedna runda na uruchomienie, z checkami na tym commicie |
 | 7 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` ze scenariuszami testowymi do przeklikania UI |
 
@@ -89,6 +89,16 @@ Code review wymaga review planu bez `FAIL` i Twojej akceptacji planu. Raport z d
 wymaga poprzednich etapów. Dwie decyzje należą tylko do Ciebie: akceptacja planu i zgoda
 na merge sprawdzonego commita. Skille o nie pytają i zapisują odpowiedź, ale nigdy nie
 decydują same.
+
+### Jedna komenda: `sdd-run`
+
+`sdd-run proj-12` sam przeprowadza zadanie przez te kroki. Każde review odpala w świeżym
+subagencie, jeśli Twój agent to umie. Specyfikację, plan albo kod, które nie przeszły
+review, odsyła do autora i ponawia w ramach budżetu (`run` w configu). Zatrzymuje się
+tylko wtedy, gdy jesteś potrzebny: blokujące pytania, propozycja podziału, akceptacja
+planu, zgoda na merge, wyczerpany budżet albo bloker. `sdd-run all` przechodzi przez
+wszystkie otwarte zadania w kolejności zależności i zbiera wszystkie zatrzymania w jednym
+raporcie.
 
 ### Dodatki
 
@@ -180,7 +190,7 @@ W dowolnym projekcie z zainstalowanymi skillami wklej treść ticketu do
 /sdd-review-spec proj-12
 /sdd-plan proj-12
 /sdd-review-plan proj-12
-... implementacja i commit ...
+/sdd-implement proj-12
 /sdd-review-code proj-12
 /sdd-done proj-12
 ```

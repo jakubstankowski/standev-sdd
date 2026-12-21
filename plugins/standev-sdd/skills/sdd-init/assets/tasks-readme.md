@@ -32,12 +32,14 @@ sdd-spec proj-12            answer the clarifying questions, get 02-spec.md
 sdd-review-spec proj-12     gate — must not be FAIL before planning
 sdd-plan proj-12            single-concern or fullstack plan
 sdd-review-plan proj-12     gate, then you approve the plan
-... implement and commit ...
+sdd-implement proj-12       commits on sdd/proj-12, checkpoint in task.md
 sdd-review-code proj-12     gate on the commit at HEAD, runs the checks; fix, commit, repeat;
                             then you approve the commit for merge
 sdd-done proj-12            delivery manifest
 sdd-archive proj-12         move to _archive/ after merge
 ```
+
+Or `sdd-run proj-12`: the same stages on their own, stopping only when you are needed.
 
 Configuration lives in `.sdd/config.yml`.
 

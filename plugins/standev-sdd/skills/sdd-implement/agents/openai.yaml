@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD: implement"
+  short_description: "Implement an approved plan as commits"
+  default_prompt: "Use $sdd-implement to implement the approved plan of PROJ-12."
+policy:
+  allow_implicit_invocation: true
