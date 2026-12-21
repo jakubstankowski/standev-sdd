@@ -1,7 +1,9 @@
 # Conventions
 
 How code in this repository is structured and named. Plans are written in these terms
-and reviews check against them.
+and reviews check against them. The prose sections are background; the numbered rules
+under `## Rules` are what a review enforces. Change the rules with `sdd-conventions`, on a
+branch of their own — never inside a task.
 
 ## Repository layout
 
@@ -51,6 +53,15 @@ and reviews check against them.
 {lint command}
 ```
 
-## Do not
+## Rules
 
-- {…}
+### C-1: {short name}
+
+- Rule: {one sentence a reviewer can check against a file and line}
+- Why: {the reason, or the incident that taught it}
+- Example: {a path in this repository that follows it}
+- Severity: {blocker or issue}
+- Status: active
+
+(Things that are not allowed are rules too. Numbers are never reused; a retired rule keeps
+its heading with `Status: retired ({date}: {reason})`.)

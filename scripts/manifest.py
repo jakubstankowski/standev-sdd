@@ -5,7 +5,7 @@ SHARED = ROOT / "shared"
 SKILLS_DIR = ROOT / "plugins" / "standev-sdd" / "skills"
 DIST = ROOT / "dist"
 BUNDLE_SKILL = "sdd"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 ALL_STAGES = [
     "init",
@@ -18,9 +18,14 @@ ALL_STAGES = [
     "plan-fullstack",
     "plan-backend",
     "plan-frontend",
+    "review-plan",
+    "implement",
     "review-code",
     "done",
     "archive",
+    "run",
+    "conventions",
+    "update",
 ]
 
 ALL_TEMPLATES = [
@@ -44,7 +49,7 @@ SKILLS = {
         "implicit": True,
     },
     "sdd-init": {
-        "stages": ["init"],
+        "stages": ["init", "update"],
         "templates": [
             "config.yml",
             "task.md",
@@ -106,6 +111,22 @@ SKILLS = {
         "default_prompt": "Use $sdd-plan to write the implementation plan for PROJ-12.",
         "implicit": True,
     },
+    "sdd-review-plan": {
+        "stages": ["review-plan"],
+        "templates": ["task.md"],
+        "display_name": "SDD: review plan",
+        "short_description": "Gate a plan and record its approval",
+        "default_prompt": "Use $sdd-review-plan to review the implementation plan of PROJ-12.",
+        "implicit": True,
+    },
+    "sdd-implement": {
+        "stages": ["implement"],
+        "templates": ["task.md"],
+        "display_name": "SDD: implement",
+        "short_description": "Implement an approved plan as commits",
+        "default_prompt": "Use $sdd-implement to implement the approved plan of PROJ-12.",
+        "implicit": True,
+    },
     "sdd-review-code": {
         "stages": ["review-code"],
         "templates": ["task.md"],
@@ -128,6 +149,30 @@ SKILLS = {
         "display_name": "SDD: archive",
         "short_description": "Move finished tasks to the archive",
         "default_prompt": "Use $sdd-archive to archive every finished task.",
+        "implicit": True,
+    },
+    "sdd-conventions": {
+        "stages": ["conventions"],
+        "templates": ["task.md", "context/conventions.md"],
+        "display_name": "SDD: conventions",
+        "short_description": "Keep numbered project conventions and decide candidates",
+        "default_prompt": "Use $sdd-conventions to turn the convention candidates from our reviews into rules.",
+        "implicit": True,
+    },
+    "sdd-update": {
+        "stages": ["update"],
+        "templates": ["config.yml", "task.md"],
+        "display_name": "SDD: update",
+        "short_description": "Update a repository to the installed standev-sdd version",
+        "default_prompt": "Use $sdd-update to bring this repository up to the installed standev-sdd version.",
+        "implicit": True,
+    },
+    "sdd-run": {
+        "stages": ALL_STAGES,
+        "templates": ALL_TEMPLATES,
+        "display_name": "SDD: run",
+        "short_description": "Drive tasks through the pipeline to the next decision",
+        "default_prompt": "Use $sdd-run to take PROJ-12 as far as it can go without me.",
         "implicit": True,
     },
 }

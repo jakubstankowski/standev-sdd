@@ -8,6 +8,9 @@ are kept, only their location changes.
 - `task.md` (or the inferred status, core section 4) must be `done`.
 - If it is not, report the current status and the next stage, and stop. Archive anyway
   only when the user explicitly asks to, and record that in `task.md` under a `note` key.
+- A task whose `task.md` has `merge_approval: null` was merged without a recorded
+  approval. Say so and archive it only after the user confirms. Older folders without the
+  key are not checked.
 - Repository mode only. In chat mode, tell the user which folder to move where.
 
 ## Steps

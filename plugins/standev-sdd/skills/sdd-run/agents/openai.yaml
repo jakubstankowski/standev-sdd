@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD: run"
+  short_description: "Drive tasks through the pipeline to the next decision"
+  default_prompt: "Use $sdd-run to take PROJ-12 as far as it can go without me."
+policy:
+  allow_implicit_invocation: true

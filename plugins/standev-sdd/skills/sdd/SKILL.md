@@ -1,6 +1,6 @@
 ---
 name: sdd
-description: Spec-driven development pipeline — PRD review, task breakdown, fetching tickets, writing and reviewing a task spec, implementation plan, code review, delivery manifest, archive. Use when the user mentions sdd or standev-sdd, asks to spec, plan, review or close a task by its ID, or wants a PRD split into tasks. Works with a repository or by pasting text in chat.
+description: Spec-driven development pipeline — PRD review, task breakdown, fetching tickets, writing and reviewing a task spec, implementation plan and its review and approval, implementation, code review, delivery manifest with merge approval, archive, an autonomous run to the next decision, and numbered project conventions. Use when the user mentions sdd or standev-sdd, asks to spec, plan, review or close a task by its ID, or wants a PRD split into tasks. Works with a repository or by pasting text in chat.
 ---
 
 # standev-sdd
@@ -22,9 +22,14 @@ Match the user's request to one stage, then follow that stage's reference file e
 | write the spec for a task | `references/spec.md` |
 | review a task spec | `references/review-spec.md` |
 | plan the implementation | `references/plan.md` (fullstack: `references/plan-fullstack.md`) |
+| review or approve the implementation plan | `references/review-plan.md` |
+| implement an approved plan, or fix a failed code review | `references/implement.md` |
 | review the code for a task | `references/review-code.md` |
 | record what was delivered, with UI test scenarios | `references/done.md` |
 | archive finished tasks | `references/archive.md` |
+| take a task as far as it can go without them, or run several tasks | `references/run.md` |
+| create or update the project conventions, or decide convention candidates | `references/conventions.md` |
+| update a repository set up with an older standev-sdd | `references/update.md` |
 
 If the user names a task but no stage ("continue PROJ-12", "what's next for PROJ-12"),
 read its `task.md` (or infer the status, core section 4) and propose the next stage

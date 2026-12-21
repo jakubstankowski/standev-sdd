@@ -15,6 +15,7 @@ before merge.
 ## The project's `.sdd/config.yml`
 
 ```yaml
+sdd_version: 0.3
 tasks_dir: docs/tasks
 task_id_case: lower
 tracker:
@@ -50,10 +51,16 @@ From `.sdd/context/rules.md`:
 
 | File | Stage | Shows |
 |---|---|---|
-| `task.md` | every stage | status, risk and review results |
+| `task.md` | every stage | status, risk, review results, the candidate commit and both approvals |
 | `00-raw-task.md` | `sdd-fetch-tasks` | the ticket, verbatim, with a flag |
 | `02-spec.md` | `sdd-spec` | answered questions recorded as assumptions, invariant impact |
 | `03-spec-review.md` | `sdd-review-spec` | PASS WITH ISSUES, invariant table |
 | `04-implementation-plan.md` | `sdd-plan` (fullstack) | API contract, integration check, invariant check |
-| `05-code-review.md` | `sdd-review-code` | file:line findings, risk line |
-| `06-implementation-done.md` | `sdd-done` | verification actually run, open items |
+| `04-plan-review.md` | `sdd-review-plan` | spec coverage per plan step, a missing test caught early |
+| `05-code-review.md` | `sdd-review-code` | round 2 re-review of a FAIL, earlier blockers, checks, merge approval |
+| `06-implementation-done.md` | `sdd-done` | verification on the reviewed commit, merge approval, open items |
+
+Next to the task: `conventions.md` is Shoply's `.sdd/context/conventions.md` with five
+numbered rules, and `conventions-log.md` its decision log. Rule `C-5` came from
+convention candidate `K-1` in the code review of `PROJ-12`, accepted with
+`sdd-conventions` after the task was done.

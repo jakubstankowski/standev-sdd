@@ -22,11 +22,19 @@ FORBIDDEN_IN_STAGES = ("docs/tasks", "AutoEcom", ".claude/context", "Modules.Con
 STAGES_THAT_DISCOVER_PATHS = {"init.md"}
 ALLOWED_FRONTMATTER = {"name", "description", "disable-model-invocation", "license", "metadata"}
 TASK_KEYS = {"id", "title", "status", "risk", "depends_on", "spec_review", "code_review", "source", "created", "updated", "archived_at"}
-TASK_STATUSES = {"fetched", "specified", "spec_reviewed", "planned", "scaffolded", "code_reviewed", "done", "archived"}
+TASK_STATUSES = {"fetched", "specified", "spec_reviewed", "planned", "plan_reviewed", "implemented", "scaffolded", "code_reviewed", "done", "archived"}
 REVIEW_RESULTS = {"null", "PASS", "PASS WITH ISSUES", "FAIL"}
 RISKS = {"null", "low", "medium", "high"}
+CHECK_RESULTS = {"null", "PASS", "FAIL", "NOT RUN"}
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+MERGE_APPROVAL = re.compile(r'^"([0-9a-f]{40}), [^,"]+, \d{4}-\d{2}-\d{2}"$')
+PLAN_APPROVAL = re.compile(r'^"[^,"]+, \d{4}-\d{2}-\d{2}"$')
 TASK_ARTIFACTS = ("00-raw-task.md", "02-spec.md", "03-spec-review.md", "04-implementation-plan.md", "05-code-review.md", "06-implementation-done.md")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+CONVENTION_RULE = re.compile(r"^### (C-\d+): \S", re.MULTILINE)
+RULE_SEVERITY = re.compile(r"^- Severity: (blocker|issue)$", re.MULTILINE)
+RULE_STATUS = re.compile(r"^- Status: (active|retired \(\d{4}-\d{2}-\d{2}: [^)]+\))$", re.MULTILINE)
+LOG_DECISIONS = {"accepted", "merged", "rejected", "created", "retired"}
 
 
 def parse_frontmatter(text):
@@ -123,6 +131,27 @@ def load_json(path, errors):
     except (OSError, json.JSONDecodeError) as error:
         errors.append(f"{path.relative_to(ROOT).as_posix()}: {error}")
         return None
+
+
+def short_version(version):
+    return ".".join(version.split(".")[:2])
+
+
+def check_versions(shared_dir):
+    errors = []
+    current = short_version(VERSION)
+    core = (shared_dir / "core.md").read_text(encoding="utf-8")
+    marker = re.search(r"These rules are standev-sdd \*\*(\d+\.\d+)\*\*", core)
+    if not marker or marker.group(1) != current:
+        errors.append(f"shared/core.md: the Versions section must say standev-sdd **{current}**")
+    config = (shared_dir / "templates" / "config.yml").read_text(encoding="utf-8")
+    setting = re.search(r"^sdd_version: (\S+)$", config, re.MULTILINE)
+    if not setting or setting.group(1) != current:
+        errors.append(f"shared/templates/config.yml: sdd_version must be {current}")
+    update = shared_dir / "stages" / "update.md"
+    if update.is_file() and not re.search(rf"^\| {re.escape(current)} \|", update.read_text(encoding="utf-8"), re.MULTILINE):
+        errors.append(f"shared/stages/update.md: no row for {current} in the table of changes")
+    return errors
 
 
 def check_manifests(root):
@@ -225,6 +254,20 @@ def check_task_folder(task_dir):
         errors.append(f"{where}/task.md: unknown status '{fields.get('status')}'")
     if fields.get("risk") not in RISKS:
         errors.append(f"{where}/task.md: unknown risk '{fields.get('risk')}'")
+    candidate = fields.get("candidate", "null")
+    if candidate != "null" and not FULL_SHA.match(candidate):
+        errors.append(f"{where}/task.md: candidate '{candidate}' is not a full commit SHA")
+    if fields.get("checks", "null") not in CHECK_RESULTS:
+        errors.append(f"{where}/task.md: unknown checks '{fields.get('checks')}'")
+    plan_approval = fields.get("plan_approval", "null")
+    if plan_approval != "null" and not PLAN_APPROVAL.match(plan_approval):
+        errors.append(f"{where}/task.md: plan_approval must be \"who, YYYY-MM-DD\" or null")
+    merge_approval = fields.get("merge_approval", "null")
+    approved = MERGE_APPROVAL.match(merge_approval)
+    if merge_approval != "null" and not approved:
+        errors.append(f"{where}/task.md: merge_approval must be \"full SHA, who, YYYY-MM-DD\" or null")
+    if approved and fields.get("plan_review", "null") != "null" and plan_approval == "null":
+        errors.append(f"{where}/task.md: merge_approval is set but the plan was never approved")
     status = fields.get("status")
     plan_parts, review_parts, part_errors = check_parts(task_dir, where, status)
     errors.extend(part_errors)
@@ -233,10 +276,11 @@ def check_task_folder(task_dir):
         errors.append(f"{where}/task.md: parts [{declared}] do not match the plan files {plan_parts}")
     review_files = {
         "spec_review": ["03-spec-review.md"],
+        "plan_review": ["04-plan-review.md"],
         "code_review": [f"05-code-review-{part}.md" for part in review_parts] or ["05-code-review.md"],
     }
-    for key, label in (("spec_review", "Overall assessment"), ("code_review", "Overall result")):
-        value = fields.get(key)
+    for key, label in (("spec_review", "Overall assessment"), ("plan_review", "Overall assessment"), ("code_review", "Overall result")):
+        value = fields.get(key, "null")
         if value not in REVIEW_RESULTS:
             errors.append(f"{where}/task.md: unknown {key} '{value}'")
         paths = [task_dir / name for name in review_files[key] if (task_dir / name).is_file()]
@@ -251,9 +295,83 @@ def check_task_folder(task_dir):
                 continue
             if not (task_dir / artifact).is_file():
                 errors.append(f"{where}: {artifact} is missing for a {status} task")
+        if "plan_review" in fields and not (task_dir / "04-plan-review.md").is_file():
+            errors.append(f"{where}: 04-plan-review.md is missing for a {status} task")
+    single_review = task_dir / "05-code-review.md"
+    if candidate != "null" and single_review.is_file():
+        reviewed = re.search(r"Reviewed commit:\s*([0-9a-f]{40})", single_review.read_text(encoding="utf-8"))
+        if not reviewed or reviewed.group(1) != candidate:
+            errors.append(f"{where}/task.md: candidate does not match the reviewed commit in 05-code-review.md")
+    if approved and candidate != "null" and approved.group(1) != candidate:
+        errors.append(f"{where}/task.md: merge_approval is for {approved.group(1)[:12]}, not the candidate; ask for a new approval")
+    for review in sorted(task_dir.glob("05-code-review*.md")):
+        errors.extend(check_candidates(review, where))
     done_md = task_dir / "06-implementation-done.md"
     if done_md.is_file() and "\n## UI Test Scenarios" not in done_md.read_text(encoding="utf-8"):
         errors.append(f"{where}: 06-implementation-done.md has no '## UI Test Scenarios' section")
+    return errors
+
+
+def section(text, heading):
+    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def table_rows(body):
+    rows = [line for line in body.splitlines() if line.startswith("|")]
+    return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows[2:]]
+
+
+def check_candidates(path, where):
+    body = section(path.read_text(encoding="utf-8"), "Convention Candidates")
+    if body is None:
+        return []
+    errors = []
+    ids = [row[0] for row in table_rows(body)]
+    for candidate in ids:
+        if not re.fullmatch(r"K-\d+", candidate):
+            errors.append(f"{where}/{path.name}: convention candidate '{candidate}' is not K-<number>")
+    if len(ids) != len(set(ids)):
+        errors.append(f"{where}/{path.name}: duplicate convention candidate IDs")
+    return errors
+
+
+def check_conventions(path, log=None):
+    where = path.as_posix()
+    rules_text = section(path.read_text(encoding="utf-8"), "Rules")
+    if rules_text is None:
+        return [f"{where}: no '## Rules' section"]
+    errors = []
+    blocks = re.split(r"^(?=### )", rules_text, flags=re.MULTILINE)
+    ids = []
+    for block in blocks:
+        match = CONVENTION_RULE.match(block)
+        if not match:
+            continue
+        rule = match.group(1)
+        ids.append(rule)
+        if not RULE_SEVERITY.search(block):
+            errors.append(f"{where}: {rule} needs '- Severity: blocker' or '- Severity: issue'")
+        if not RULE_STATUS.search(block):
+            errors.append(f"{where}: {rule} needs '- Status: active' or '- Status: retired (YYYY-MM-DD: reason)'")
+    if not ids:
+        errors.append(f"{where}: '## Rules' has no C-<number> rule")
+    duplicates = sorted({rule for rule in ids if ids.count(rule) > 1})
+    if duplicates:
+        errors.append(f"{where}: rule numbers used twice: {', '.join(duplicates)}")
+    if log is not None and log.is_file():
+        body = log.read_text(encoding="utf-8")
+        for row in table_rows(body):
+            if len(row) != 5:
+                errors.append(f"{log.as_posix()}: row '{' | '.join(row)}' needs 5 columns")
+                continue
+            _, candidate, decision, rule, _ = row
+            if decision not in LOG_DECISIONS:
+                errors.append(f"{log.as_posix()}: unknown decision '{decision}'")
+            if rule != "—" and rule not in ids:
+                errors.append(f"{log.as_posix()}: {rule} is not a rule in {path.name}")
+            if candidate != "—" and not re.fullmatch(r"\S+ K-\d+", candidate):
+                errors.append(f"{log.as_posix()}: candidate '{candidate}' is not '<TASK-ID> K-<number>'")
     return errors
 
 
@@ -262,6 +380,9 @@ def check_examples(root):
     if not examples.is_dir():
         return ["examples/: folder is missing"]
     errors = []
+    conventions = examples / "conventions.md"
+    if conventions.is_file():
+        errors.extend(error.replace(examples.as_posix(), "examples") for error in check_conventions(conventions, examples / "conventions-log.md"))
     for task_dir in sorted(path for path in examples.iterdir() if path.is_dir()):
         errors.extend(error.replace(task_dir.as_posix(), task_dir.relative_to(root).as_posix()) for error in check_task_folder(task_dir))
     return errors
@@ -288,6 +409,7 @@ def collect_errors(root=ROOT, skills_dir=SKILLS_DIR, shared_dir=SHARED, dist=DIS
         if (skills_dir / name).is_dir():
             errors.extend(check_skill(skills_dir, name))
     errors.extend(check_stages(shared_dir))
+    errors.extend(check_versions(shared_dir))
     errors.extend(check_manifests(root))
     errors.extend(check_bundle(dist / f"{BUNDLE_SKILL}.skill", skills_dir))
     errors.extend(check_examples(root))

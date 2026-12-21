@@ -110,6 +110,73 @@ class ExampleTaskTest(unittest.TestCase):
         self.replace_in_task_md("status: done", "status: finished")
         self.assertTrue(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
 
+    def test_short_candidate_is_reported(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e", "candidate: 8b1e4d7")
+        self.assertTrue(any("not a full commit SHA" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_candidate_must_match_the_reviewed_commit(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e", "candidate: " + "0" * 40)
+        self.assertTrue(any("does not match the reviewed commit" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_unknown_checks_result_is_reported(self):
+        self.replace_in_task_md("checks: NOT RUN", "checks: GREEN")
+        self.assertTrue(any("unknown checks" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_task_without_candidate_keys_is_valid(self):
+        self.replace_in_task_md("candidate: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e\n", "")
+        self.replace_in_task_md("checks: NOT RUN\n", "")
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
+    def test_plan_review_mismatch_is_reported(self):
+        self.replace_in_task_md("plan_review: PASS WITH ISSUES", "plan_review: PASS")
+        self.assertTrue(any("does not match 04-plan-review.md" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_done_task_needs_plan_review(self):
+        (self.task_dir / "04-plan-review.md").unlink()
+        self.assertTrue(any("04-plan-review.md is missing" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_malformed_plan_approval_is_reported(self):
+        self.replace_in_task_md('plan_approval: "Ola Nowak, 2026-10-14"', "plan_approval: yes")
+        self.assertTrue(any("plan_approval must be" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_needs_a_full_sha(self):
+        self.replace_in_task_md("8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e, Ola", "8b1e4d7, Ola")
+        self.assertTrue(any("merge_approval must be" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_for_another_commit_is_reported(self):
+        self.replace_in_task_md('merge_approval: "8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e', 'merge_approval: "' + "1" * 40)
+        self.assertTrue(any("not the candidate" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_without_plan_approval_is_reported(self):
+        self.replace_in_task_md('plan_approval: "Ola Nowak, 2026-10-14"', "plan_approval: null")
+        self.assertTrue(any("plan was never approved" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_folder_from_before_plan_review_is_valid(self):
+        (self.task_dir / "04-plan-review.md").unlink()
+        for line in ("plan_review: PASS WITH ISSUES\n", 'plan_approval: "Ola Nowak, 2026-10-14"\n', 'merge_approval: "8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e, Ola Nowak, 2026-10-21"\n'):
+            self.replace_in_task_md(line, "")
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
+    def test_implemented_status_is_known(self):
+        self.replace_in_task_md("status: done", "status: implemented")
+        self.assertFalse(any("unknown status" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_run_and_implement_skills_are_registered(self):
+        for name in ("sdd-implement", "sdd-run"):
+            self.assertIn(name, SKILLS)
+        self.assertIn("implement", SKILLS["sdd"]["stages"])
+        self.assertIn("run", SKILLS["sdd"]["stages"])
+
+    def test_bad_convention_candidate_id_is_reported(self):
+        review = self.task_dir / "05-code-review.md"
+        review.write_text(review.read_text(encoding="utf-8").replace("| K-1 |", "| C-9 |"), encoding="utf-8")
+        self.assertTrue(any("is not K-<number>" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_conventions_skill_is_registered(self):
+        self.assertIn("sdd-conventions", SKILLS)
+        self.assertIn("conventions", SKILLS["sdd"]["stages"])
+        self.assertIn("conventions", SKILLS["sdd-run"]["stages"])
+
     def test_done_manifest_needs_ui_test_scenarios(self):
         done = self.task_dir / "06-implementation-done.md"
         done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")
@@ -168,3 +235,87 @@ class StagesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConventionsTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        shutil.copy(ROOT / "examples" / "conventions.md", self.dir / "conventions.md")
+        shutil.copy(ROOT / "examples" / "conventions-log.md", self.dir / "conventions-log.md")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def edit(self, name, old, new):
+        path = self.dir / name
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def errors(self):
+        return validate.check_conventions(self.dir / "conventions.md", self.dir / "conventions-log.md")
+
+    def test_example_is_valid(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_reused_rule_number_is_reported(self):
+        self.edit("conventions.md", "### C-5:", "### C-4:")
+        self.assertTrue(any("used twice: C-4" in error for error in self.errors()))
+
+    def test_unknown_severity_is_reported(self):
+        self.edit("conventions.md", "- Severity: issue", "- Severity: nice to have")
+        self.assertTrue(any("needs '- Severity" in error for error in self.errors()))
+
+    def test_retired_rule_needs_date_and_reason(self):
+        self.edit("conventions.md", "- Status: active", "- Status: retired")
+        self.assertTrue(any("needs '- Status" in error for error in self.errors()))
+        self.edit("conventions.md", "- Status: retired", "- Status: retired (2026-11-02: replaced by C-6)")
+        self.assertEqual(self.errors(), [])
+
+    def test_log_must_point_at_an_existing_rule(self):
+        self.edit("conventions-log.md", "| accepted | C-5 |", "| accepted | C-9 |")
+        self.assertTrue(any("C-9 is not a rule" in error for error in self.errors()))
+
+    def test_log_candidate_needs_task_and_number(self):
+        self.edit("conventions-log.md", "| PROJ-12 K-1 |", "| K-1 |")
+        self.assertTrue(any("is not '<TASK-ID> K-<number>'" in error for error in self.errors()))
+
+    def test_file_without_rules_is_reported(self):
+        path = self.dir / "conventions.md"
+        path.write_text(path.read_text(encoding="utf-8").split("## Rules")[0], encoding="utf-8")
+        self.assertTrue(any("no '## Rules' section" in error for error in self.errors()))
+
+
+class VersionTest(unittest.TestCase):
+    def setUp(self):
+        self.shared = Path(tempfile.mkdtemp()) / "shared"
+        shutil.copytree(SHARED, self.shared)
+
+    def tearDown(self):
+        shutil.rmtree(self.shared.parent, ignore_errors=True)
+
+    def edit(self, rel, old, new):
+        path = self.shared / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def test_versions_agree(self):
+        self.assertEqual(validate.check_versions(self.shared), [])
+
+    def test_core_version_must_match_the_manifest(self):
+        self.edit("core.md", "standev-sdd **0.3**", "standev-sdd **0.2**")
+        self.assertTrue(any("core.md" in error for error in validate.check_versions(self.shared)))
+
+    def test_config_template_version_must_match(self):
+        self.edit("templates/config.yml", "sdd_version: 0.3", "sdd_version: 0.2")
+        self.assertTrue(any("config.yml" in error for error in validate.check_versions(self.shared)))
+
+    def test_update_stage_needs_a_row_for_this_version(self):
+        self.edit("stages/update.md", "| 0.3 |", "| 0.2 |")
+        self.assertTrue(any("update.md" in error for error in validate.check_versions(self.shared)))
+
+    def test_update_skill_is_registered(self):
+        self.assertIn("sdd-update", SKILLS)
+        self.assertIn("update", SKILLS["sdd-init"]["stages"])
+        self.assertIn("update", SKILLS["sdd"]["stages"])

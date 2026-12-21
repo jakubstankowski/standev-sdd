@@ -9,5 +9,6 @@ description: Record the delivery manifest for a finished task, 06-implementation
 2. Take the task ID from the user's message; ask for it if there is none.
 3. Follow `references/done.md` exactly.
 
+Stop if the code at `HEAD` is not the code the last review round judged.
 A command you did not run is `Not run`, never `Passed`. Every manifest has UI test
 scenarios; a scenario nobody clicked through is `Not run`.
