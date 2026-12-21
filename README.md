@@ -32,13 +32,58 @@ Then put a ticket in `docs/tasks/proj-12/00-raw-task.md` and run `/sdd-spec proj
 
 ---
 
-standev-sdd takes a task from a raw ticket to merged code through a fixed pipeline:
-spec, spec review, plan, code review and a delivery manifest. Every stage writes a
+standev-sdd takes a task from a raw ticket to merged code through a fixed pipeline: a
+spec, a plan and the code, each with its own review, then a delivery manifest. Every stage writes a
 markdown file next to the others in one task folder, and a failed review blocks the next
 stage. Before that, it can check a whole PRD and split it into a backlog.
 
 It is a set of [Agent Skills](https://agentskills.io), so the same files run in Claude
 Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
+
+## How it works
+
+```
+ticket ─► spec ─► review ─► plan ─► review ─► [you approve the plan]
+       ─► implementation ─► code review in rounds ─► [you approve the merge]
+       ─► delivery manifest ─► you merge
+```
+
+The agent writes the spec, the plan and the code. A separate review checks each of the
+three, preferably in a fresh session. A failed review sends the work back to its author
+with a list of problems. You make two decisions: you approve the plan before any code is
+written, and you approve one specific commit for merge. The skills never push or merge.
+Merging is yours.
+
+You can run every step by hand, or type one command, `sdd-run`, which keeps going on its
+own and stops only when it needs your decision.
+
+## What's new in 0.3
+
+The full list is in the [CHANGELOG](CHANGELOG.md). In short:
+
+- **Plan review.** `sdd-review-plan` checks the plan before any code exists: does it cover
+  the spec, can it be carried out in this codebase, does it have tests. After the review,
+  you approve the plan.
+- **Implementation.** `sdd-implement` writes the code from the plan on its own branch
+  (`sdd/{task-id}` by default) and commits as it goes. After a failed review it fixes only
+  what the review found. It ends by leaving a checkpoint in `task.md` that a new session
+  can continue from.
+- **Code review in rounds.** A review judges one commit and records its SHA. Every new
+  run is a new round: it checks the earlier blockers first, then what changed. It runs your
+  checks (`checks` in the config) on the same commit, and a failing check means FAIL.
+- **Merge approval for one commit.** If the code changes after the approval, the approval
+  is gone and a new round is needed. `sdd-done` will not close a task whose code differs
+  from the reviewed commit.
+- **`sdd-run`.** Takes a task through every step, sends failed reviews back to their
+  author within a budget, and stops at your decisions, blocking questions or a blocker.
+- **Numbered conventions.** Rules in `conventions.md` get numbers `C-1`, `C-2`… and a
+  severity, `blocker` or `issue`. Reviews record candidates for new rules, and
+  `sdd-conventions` turns them into rules once you accept them.
+- **Version in the config.** `sdd_version` in `.sdd/config.yml` says which version the
+  repository is set up for. `sdd-update` updates an older repository; see
+  [Updating](#updating).
+
+Existing task folders keep working as they are.
 
 ## What it does
 
@@ -218,7 +263,7 @@ When you want more, add it step by step:
 - `/sdd-project-review` and `/sdd-task-breakdown` turn a PRD into a backlog before the
   first ticket exists.
 
-Run the two review stages in a fresh session when you can, and with a model at least as
+Run every review stage in a fresh session when you can, and with a model at least as
 strong as the one that wrote the artifact. A reviewer that watched the work being done
 tends to approve it.
 
@@ -229,6 +274,7 @@ See [`examples/`](examples/) for one task taken through every stage.
 `.sdd/config.yml` in your repository root. Every key is optional.
 
 ```yaml
+sdd_version: 0.3                 # the version this repository is set up for
 tasks_dir: docs/tasks
 task_id_case: lower              # proj-12 on disk, PROJ-12 in the artifacts
 prd: docs/PRD.md
@@ -249,6 +295,14 @@ invariants:                      # checked by name in every review
 language:
   artifacts: en                  # conversation follows your language
 base_branch: main
+checks:                          # run on the reviewed commit in every round
+  - npm run lint
+  - npm test
+branch_pattern: sdd/{task-id}    # the branch sdd-implement creates
+run:                             # correction rounds sdd-run tries before it asks
+  max_spec_rounds: 2
+  max_plan_rounds: 2
+  max_code_rounds: 3
 ```
 
 Without the file, the skills use these defaults and suggest `sdd-init`.
@@ -262,7 +316,8 @@ docs/tasks/proj-12/
 ├── 02-spec.md
 ├── 03-spec-review.md
 ├── 04-implementation-plan.md
-├── 05-code-review.md
+├── 04-plan-review.md
+├── 05-code-review.md           review rounds, checks, merge approval
 ├── 06-implementation-done.md
 └── ui/                         optional screenshots read by sdd-spec
 ```
@@ -272,7 +327,7 @@ Folders without `task.md` still work: the status is read from the artifacts pres
 
 A task too large for one reviewable change can be split into parts. `sdd-plan` proposes
 the split and waits for your yes; each part then gets its own plan and code review, while
-the spec, spec review and delivery manifest stay single:
+the spec, spec review, plan review and delivery manifest stay single:
 
 ```
 04-implementation-plan-a.md    05-code-review-a.md
@@ -282,9 +337,11 @@ the spec, spec review and delivery manifest stay single:
 ## How it compares to spec-kit
 
 [GitHub spec-kit](https://github.com/github/spec-kit) is also spec-driven and supports
-many coding agents. standev-sdd is smaller and built around review: two PASS/FAIL gates per
-task, a PRD gate before the backlog exists, project invariants checked by name in every
-review, and risk carried from the breakdown to the merge. It works with the tracker you
+many coding agents. standev-sdd is smaller and built around review. Every task passes
+three PASS/FAIL gates (spec, plan, code), and two decisions stay with a person: plan
+approval and merge approval. A PRD has its own gate before the backlog exists. Project
+invariants are checked by name in every review, and risk follows the task from the
+breakdown to the merge. It works with the tracker you
 already have rather than generating tasks inside the repo.
 
 ## Coming from sdd-claude-workflow
