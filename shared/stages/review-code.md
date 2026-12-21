@@ -15,6 +15,10 @@ approve it.
 `02-spec.md` and `04-implementation-plan.md` must exist. If either is missing, stop and
 report which one.
 
+`plan_review` must not be `FAIL` and `plan_approval` must be set (core section 8). If not,
+stop and name `sdd-review-plan {task-id}`. For an older folder without a `plan_review`
+key, follow core section 8.
+
 For a split task, review one part per run: the part the user names, otherwise the first
 part without `05-code-review-{part}.md`. Read that part's plan, and read the other parts'
 plans only to tell which changes belong to which part. Code from a later part is not a
@@ -148,16 +152,17 @@ Write `{tasks_dir}/{task-id}/05-code-review.md` — for a split task
 - Reviewed commit: {full SHA}
 - Previous reviewed commit: {full SHA, or "None." in an initial round}
 - Checks: PASS / FAIL / NOT RUN
+- Merge approval: {who, date} / none
 - Justification: 2–4 sentences
 - Risk: low / medium / high (high: human review required before merge)
 
 ## Rounds
 
-| Round | Mode | Commit | Result | Checks | Date |
-|---|---|---|---|---|---|
+| Round | Mode | Commit | Result | Checks | Date | Merge approval |
+|---|---|---|---|---|---|---|
 
 (One row per round, oldest first; the last row is this round. Copy earlier rows unchanged
-from the previous version of this file.)
+from the previous version of this file. Merge approval: {who, date} or "—".)
 
 ## Earlier Blockers
 
@@ -223,10 +228,22 @@ Rounds and as entries in Earlier Blockers; their full text stays in the Git hist
 this file. Rewrite the file without asking (core section 4).
 
 Update `task.md`: `code_review: <result>`, `candidate: <reviewed commit>`,
-`checks: <PASS / FAIL / NOT RUN>`, `updated`, and `status: code_reviewed`. For a split
+`checks: <PASS / FAIL / NOT RUN>`, `merge_approval: null`, `updated`, and
+`status: code_reviewed`. For a split
 task, follow core section 4: `code_review` is the weakest result across the reviewed
 parts, `candidate` and `checks` are those of the round just written, and `status` changes
 only once every part has a review.
+
+## Ask for merge approval
+
+When the round is not `FAIL`, show the summary, the open non-critical issues and, for a
+`high` risk task, that a human review is required. Then ask the user whether they approve
+this commit for merging (core section 8). On an explicit yes, write the approval into the
+Summary line and the Rounds row of this round, and set
+`merge_approval: "{reviewed commit}, {who}, {date}"` in `task.md`. Otherwise leave both
+empty; `sdd-done` asks again.
+
+On `FAIL`, do not ask.
 
 ## Rules
 
@@ -242,6 +259,7 @@ only once every part has a review.
 - The Project Invariant Violations table
 - The number of critical issues, and how many earlier blockers are still open
 - The Recommendation
+- The merge approval question, or that a `FAIL` round cannot be approved
 - Next: fix, commit and re-run `sdd-review-code` (a new round), go back to `sdd-plan`
   after a convergence round that says so, review the next part, or `sdd-done {task-id}`
   once every part is reviewed — without new commits after the last round

@@ -167,9 +167,14 @@ None.
 - Expected: there is no **Refund** button
 - Result: Not run
 
+## Merge Approval
+
+| Commit | Approved by | Date |
+|---|---|---|
+| `8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e` | Ola Nowak | 2026-10-21 |
+
 ## Open Items
 
-- Human review required before merge (risk `high`).
 - Manual refund in Stripe test mode not run.
 - Code review round 2, non-critical: inline error strings in
   `admin/src/features/orders/refund/RefundDialog.tsx:88` instead of `en.json`.

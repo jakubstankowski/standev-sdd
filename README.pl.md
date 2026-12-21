@@ -48,6 +48,9 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai i ChatGPT.
 - **Pilnuje każdego kroku.** Gdy review specyfikacji kończy się wynikiem FAIL, planowanie
   jest zablokowane. Code review sprawdza kod względem specyfikacji, planu, konwencji
   projektu i inwariantów.
+- **Zostawia Ci dwie decyzje.** Akceptujesz sprawdzony plan przed implementacją i każdy
+  sprawdzony commit przed merge. Akceptacja trafia do `task.md` i dotyczy tego planu i tego
+  commita: nowy plan albo nowy kod potrzebuje nowej.
 - **Ocenia commit, nie gałąź.** Każda runda code review ocenia jeden commit, uruchamia na
   nim Twoje checki i zapisuje jego SHA. Kolejna runda najpierw sprawdza wcześniejsze
   blokery, a po dwóch FAIL z rzędu szuka wspólnej przyczyny. `sdd-done` nie przyjmie
@@ -66,7 +69,7 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai i ChatGPT.
 Nie pisze za Ciebie całego kodu za jednym zamachem i nie zastępuje review człowieka przy
 ryzykownych zmianach.
 
-## Pipeline: sześć kroków na zadanie
+## Pipeline: siedem kroków na zadanie
 
 Tyle wystarczy, w nowym projekcie i w starym. Bez PRD, bez trackera, bez pliku
 konfiguracyjnego:
@@ -76,16 +79,20 @@ konfiguracyjnego:
 | 1 | `sdd-spec` | `00-raw-task.md` + opcjonalne zrzuty w `ui/` | `02-spec.md` |
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
-| 4 | — implementacja — | `04` | pliki źródłowe |
-| 5 | `sdd-review-code` | commit na `HEAD` + `02` + `04` | `05-code-review.md`: jedna runda na uruchomienie, z checkami na tym commicie |
-| 6 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` ze scenariuszami testowymi do przeklikania UI |
+| 4 | `sdd-review-plan` | `02` + `03` + `04` | `04-plan-review.md`, potem pyta o akceptację planu |
+| 5 | — implementacja i commit — | zaakceptowany `04` | commity |
+| 6 | `sdd-review-code` | commit na `HEAD` + `02` + `04` | `05-code-review.md`: jedna runda na uruchomienie, z checkami na tym commicie |
+| 7 | `sdd-done` | pliki źródłowe + wszystkie artefakty | `06-implementation-done.md` ze scenariuszami testowymi do przeklikania UI |
 
 `sdd-plan` ruszy dopiero wtedy, gdy review specyfikacji nie skończy się wynikiem `FAIL`.
-Code review i raport z dostarczenia też wymagają poprzednich etapów.
+Code review wymaga review planu bez `FAIL` i Twojej akceptacji planu. Raport z dostarczenia
+wymaga poprzednich etapów. Dwie decyzje należą tylko do Ciebie: akceptacja planu i zgoda
+na merge sprawdzonego commita. Skille o nie pytają i zapisują odpowiedź, ale nigdy nie
+decydują same.
 
 ### Dodatki
 
-Dokładasz je, kiedy się przydają. Sześć kroków działa bez nich.
+Dokładasz je, kiedy się przydają. Siedem kroków działa bez nich.
 
 | Skill | Zapisuje | Kiedy |
 |---|---|---|
@@ -100,7 +107,7 @@ Pełny łańcuch dla projektu, który zaczyna się od PRD:
 
 ```
 PRD ─► sdd-project-review ─► sdd-task-breakdown ─► tickety ─► sdd-fetch-tasks
-    ─► sześć kroków ─► sdd-archive
+    ─► siedem kroków ─► sdd-archive
 ```
 
 ## Wybierz platformę
@@ -172,6 +179,7 @@ W dowolnym projekcie z zainstalowanymi skillami wklej treść ticketu do
 /sdd-spec proj-12
 /sdd-review-spec proj-12
 /sdd-plan proj-12
+/sdd-review-plan proj-12
 ... implementacja i commit ...
 /sdd-review-code proj-12
 /sdd-done proj-12

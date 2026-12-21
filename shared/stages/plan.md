@@ -38,9 +38,12 @@ parts must be merged first. Record the letters in `task.md` under `parts`.
 
 1. `02-spec.md`
 2. `03-spec-review.md` — non-critical issues still need to be handled in the plan
-3. `task.md` — risk and dependencies
-4. The relevant `source_of_truth` documents
-5. The existing code in the area. Read it before planning against it. Do not plan against
+3. `04-plan-review.md`, when it exists — this run corrects the plan: address every
+   critical issue in it, and every non-critical one or say why not. A convergence round in
+   `05` that recommends going back to the plan counts the same way.
+4. `task.md` — risk and dependencies
+5. The relevant `source_of_truth` documents
+6. The existing code in the area. Read it before planning against it. Do not plan against
    an imagined codebase; when something is created from scratch, say so.
 
 ## Rules
@@ -107,7 +110,9 @@ executable as a development checklist.
 
 - Write `{tasks_dir}/{task-id}/04-implementation-plan.md`, or one
   `04-implementation-plan-{part}.md` per part.
-- Update `task.md`: `status: planned`, `parts` for a split task, `updated`.
+- Update `task.md`: `status: planned`, `parts` for a split task, `plan_review: null`,
+  `plan_approval: null`, `updated`. A new plan always needs a new review and approval
+  (core section 8).
 
 ## Report to the user
 
@@ -115,4 +120,4 @@ executable as a development checklist.
 - A bullet list of every planned file (created or modified), so the scope can be checked
 - The Tests table
 - The Risks section
-- Next: implement, commit, then `sdd-review-code {task-id}`
+- Next: `sdd-review-plan {task-id}`, then implement and commit once the plan is approved

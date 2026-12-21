@@ -1,6 +1,6 @@
 # standev-sdd jako sterowany pipeline — research i propozycja
 
-Status: P1, P3 i P5 wdrożone na tej gałęzi (zob. CHANGELOG, „Unreleased”). Reszta to szkic do decyzji.
+Status: P1, P2, P3, P5 i P6 wdrożone na tej gałęzi (zob. CHANGELOG, „Unreleased”). Reszta to szkic do decyzji.
 
 ## 1. Skąd to
 

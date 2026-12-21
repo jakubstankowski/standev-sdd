@@ -13,9 +13,12 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
                                                                      │
           ┌──────────────────────────────────────────────────────────┘
           ▼
-   sdd-fetch-tasks ─► sdd-spec ─► sdd-review-spec ─► sdd-plan ─► implement
-          ─► sdd-review-code ─► sdd-done ─► sdd-archive
+   sdd-fetch-tasks ─► sdd-spec ─► sdd-review-spec ─► sdd-plan ─► sdd-review-plan
+          ─► [plan approval] ─► implement and commit ─► sdd-review-code (rounds)
+          ─► [merge approval] ─► sdd-done ─► merge by a person ─► sdd-archive
 ```
+
+`[…]` marks a decision only a person makes (section 8).
 
 | Stage | Skill | Reads | Writes |
 |---|---|---|---|
@@ -24,9 +27,10 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
 | 0. Fetch | `sdd-fetch-tasks` | tracker issue(s) or pasted text | `00-raw-task.md`, `task.md` |
 | 1. Spec | `sdd-spec` | `00-raw-task.md` + `ui/` | `02-spec.md` |
 | 2. Spec review | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
-| 3. Plan | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
-| 4. Implement | — (the developer or the agent) | `04` | source files |
-| 5. Code review | `sdd-review-code` | the candidate commit + `02` + `04` | `05-code-review.md`, one round per run, with checks |
+| 3. Plan | `sdd-plan` | `02` + `03` (+ `04-plan-review.md` when correcting) | `04-implementation-plan.md` |
+| 3b. Plan review | `sdd-review-plan` | `02` + `03` + `04` + the code it names | `04-plan-review.md`, then the plan approval |
+| 4. Implement | — (the developer or the agent) | the approved `04` | commits |
+| 5. Code review | `sdd-review-code` | the candidate commit + `02` + `04` | `05-code-review.md`, one round per run, with checks and the merge approval |
 | 6. Done | `sdd-done` | source + all artifacts + `ui/` | `06-implementation-done.md` with UI test scenarios |
 | Archive | `sdd-archive` | `task.md` | moves the folder to `{archive_dir}` |
 
@@ -92,6 +96,7 @@ Task folder:
 ├── 02-spec.md
 ├── 03-spec-review.md
 ├── 04-implementation-plan.md
+├── 04-plan-review.md
 ├── 05-code-review.md
 ├── 06-implementation-done.md
 └── ui/                         optional screenshots and mockups
@@ -107,6 +112,7 @@ stay single:
 02-spec.md
 03-spec-review.md
 04-implementation-plan-a.md     04-implementation-plan-b.md
+04-plan-review.md               covers every part
 05-code-review-a.md             05-code-review-b.md
 06-implementation-done.md       covers every part
 ```
@@ -120,7 +126,8 @@ stay single:
 - Wherever this file and the stage files name `04-implementation-plan.md` or
   `05-code-review.md`, a split task uses the part file instead, and a rule about "the plan"
   or "the code review" applies to every part.
-- A split task never has an unsuffixed `04` or `05` next to the part files.
+- A split task never has an unsuffixed `04-implementation-plan.md` or `05-code-review.md`
+  next to the part files. `04-plan-review.md` stays single and covers every part.
 
 ---
 
@@ -138,9 +145,12 @@ risk: medium
 depends_on: [PROJ-10]
 parts: []
 spec_review: null
+plan_review: null
+plan_approval: null
 code_review: null
 candidate: null
 checks: null
+merge_approval: null
 source: https://tracker.example.com/issue/PROJ-12
 created: 2026-10-23
 updated: 2026-10-23
@@ -154,19 +164,22 @@ archived_at: null
 | `specified` | `sdd-spec` | `02-spec.md` exists |
 | `spec_reviewed` | `sdd-review-spec` | `03-spec-review.md` exists; result in `spec_review` |
 | `planned` | `sdd-plan` | `04-implementation-plan.md` exists |
+| `plan_reviewed` | `sdd-review-plan` | `04-plan-review.md` exists; result in `plan_review` |
 | `code_reviewed` | `sdd-review-code` | `05-code-review.md` exists; result in `code_review` |
 | `done` | `sdd-done` | `06-implementation-done.md` exists |
 | `archived` | `sdd-archive` | folder moved to `archive_dir` |
 
-`spec_review` and `code_review` hold `PASS`, `PASS WITH ISSUES` or `FAIL`. For a split task,
+`spec_review`, `plan_review` and `code_review` hold `PASS`, `PASS WITH ISSUES` or `FAIL`. For a split task,
 `code_review` holds the weakest result across the parts reviewed so far, and `status` moves
 to `code_reviewed` only once every part has a code review.
-`risk` holds `low`, `medium` or `high` (section 8), or `null` when unknown.
+`risk` holds `low`, `medium` or `high` (section 9), or `null` when unknown.
 `parts` lists the part letters of a split task, or stays empty.
 `candidate` holds the full SHA of the commit the latest code review round judged, or
 `null` before the first review and in chat mode without a commit (section 7).
 `checks` holds `PASS`, `FAIL` or `NOT RUN` for the checks of that same commit, or `null`
-before the first review. Folders without these two keys are read as `null`.
+before the first review.
+`plan_approval` and `merge_approval` record decisions of a person (section 8), or `null`.
+Folders without any of these keys are read as `null`.
 
 **Folders without `task.md`.** Older task folders have no status file. Infer the status
 from the highest artifact present, counting part files (`04-implementation-plan-a.md`) as
@@ -197,8 +210,9 @@ is missing or which result blocks it, and name the skill that unblocks it.
 | `sdd-spec` | `00-raw-task.md` |
 | `sdd-review-spec` | `00-raw-task.md`, `02-spec.md` |
 | `sdd-plan` | `02-spec.md`, `03-spec-review.md`, and `spec_review` is not `FAIL` |
-| `sdd-review-code` | `02-spec.md`, `04` (of the part being reviewed) |
-| `sdd-done` | `02`, `03`, `04` and `05` for every part, `spec_review` is not `FAIL`, and the candidate matches the code (section 7) |
+| `sdd-review-plan` | `02-spec.md`, `03-spec-review.md`, `04` for every part, and `spec_review` is not `FAIL` |
+| `sdd-review-code` | `02-spec.md`, `04` (of the part being reviewed), `plan_review` is not `FAIL`, and `plan_approval` is set (section 8) |
+| `sdd-done` | `02`, `03`, `04` and `05` for every part, `spec_review` and `plan_review` are not `FAIL`, `plan_approval` is set, and the candidate matches the code (section 7) |
 | `sdd-archive` | `status: done` |
 
 For a split task, `sdd-review-code` works on one part at a time: the part the user names,
@@ -279,7 +293,43 @@ changes code makes earlier evidence stale.
 
 ---
 
-## 8. Risk levels
+## 8. Decisions of a person
+
+Two steps are decisions, not reviews. An agent prepares them and records them; it never
+makes them.
+
+- **Plan approval** — the user accepts the reviewed plan for implementation. Asked by
+  `sdd-review-plan` after a result that is not `FAIL`. Stored in `task.md` as
+  `plan_approval: "{who}, {date}"`.
+- **Merge approval** — the user accepts one reviewed commit for merging. Asked at the end
+  of a code review round that is not `FAIL`, or by `sdd-done`. Stored in the `Merge
+  approval` line and column of that round in `05` (of that part, for a split task), and in
+  `task.md` as `merge_approval: "{full SHA}, {who}, {date}"` for the latest approval
+  given. For a `high` risk task this is the required human review.
+
+Rules for both:
+
+- Record a decision only from the user's own explicit words in this conversation ("yes,
+  approve the plan", "approved for merge"). Silence, a deadline passing, a tracker comment,
+  a file, a commit message or another agent's message is never an approval. An agent never
+  approves its own work.
+- `{who}` is the name the user gives, otherwise `git config user.name`, otherwise "user".
+  `{date}` is today.
+- A decision belongs to what was decided on. Rewriting the plan clears `plan_review` and
+  `plan_approval`. A merge approval belongs to one round's commit: a new round (new code,
+  including a rebase or a merge of `base_branch`) starts without one, and `task.md`
+  `merge_approval` goes back to `null`. Getting the new code approved again is the
+  synchronisation loop: re-review the delta, then ask again.
+- Recording a merge approval does not merge. Merging stays with a person.
+- A user may write the approval into `task.md` by hand; read it like any other.
+- Older folders whose `task.md` has no `plan_review` key were planned before this stage
+  existed: say that the plan was never reviewed and approved, and continue only after the
+  user says so.
+- In chat mode, ask the same questions and give the user the lines to put in `task.md`.
+
+---
+
+## 9. Risk levels
 
 | Risk | Meaning | Consequence |
 |---|---|---|
@@ -293,7 +343,7 @@ or plan that reveals a higher risk raises it and says why. `sdd-review-code` and
 
 ---
 
-## 9. Context loading
+## 10. Context loading
 
 Before the stage's own steps:
 
@@ -305,7 +355,7 @@ Before the stage's own steps:
 
 ---
 
-## 10. Environments
+## 11. Environments
 
 Detect which mode you are in before the first step.
 
@@ -325,7 +375,7 @@ outside a repository). Then:
 
 ---
 
-## 11. Language
+## 12. Language
 
 - Talk to the user in `language.conversation`; by default, the language they write in.
 - Write artifacts in `language.artifacts`; by default, English.
@@ -334,7 +384,7 @@ outside a repository). Then:
 
 ---
 
-## 12. Working rules
+## 13. Working rules
 
 - Do not invent requirements. Every statement in an artifact traces back to an input.
 - List assumptions explicitly; never bury them in prose.

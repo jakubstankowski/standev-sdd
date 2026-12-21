@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New skill `sdd-review-plan`: a gate between the plan and the implementation. It writes
+  `04-plan-review.md` (spec coverage, executability, invariants with their tests, checks,
+  size, risk) with PASS, PASS WITH ISSUES or FAIL, and sets `status: plan_reviewed`. One
+  review covers every part of a split task. `sdd-plan` reads it when correcting the plan.
+- Two decisions of a person, recorded and never made by an agent (core section 8): plan
+  approval (`plan_approval` in `task.md`) and merge approval of one reviewed commit (a line
+  and column per round in `05`, `merge_approval` in `task.md`, a table in `06`). A new
+  plan clears the plan approval; a new review round starts without a merge approval.
+- `sdd-review-code` needs a plan review that is not FAIL and a plan approval, and asks for
+  the merge approval after a round that is not FAIL; `sdd-done` asks for any approval
+  still missing. Older folders without `plan_review` ask the user once instead of blocking.
 - A code review judges one commit. `sdd-review-code` records its full SHA as `candidate`
   in `task.md` and as `Reviewed commit` in `05`, and refuses uncommitted code changes.
 - Each run of `sdd-review-code` is a review round. `05` gets a Rounds table and an Earlier

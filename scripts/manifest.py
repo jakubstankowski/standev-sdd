@@ -18,6 +18,7 @@ ALL_STAGES = [
     "plan-fullstack",
     "plan-backend",
     "plan-frontend",
+    "review-plan",
     "review-code",
     "done",
     "archive",
@@ -104,6 +105,14 @@ SKILLS = {
         "display_name": "SDD: plan",
         "short_description": "Turn an approved spec into a plan",
         "default_prompt": "Use $sdd-plan to write the implementation plan for PROJ-12.",
+        "implicit": True,
+    },
+    "sdd-review-plan": {
+        "stages": ["review-plan"],
+        "templates": ["task.md"],
+        "display_name": "SDD: review plan",
+        "short_description": "Gate a plan and record its approval",
+        "default_prompt": "Use $sdd-review-plan to review the implementation plan of PROJ-12.",
         "implicit": True,
     },
     "sdd-review-code": {

@@ -52,7 +52,7 @@ Rules:
   project conventions.
 - For every project invariant (core section 6) the task touches, state how the spec
   respects it in the Invariant impact section.
-- If the task turns out riskier than `task.md` says (core section 8), raise `risk` and
+- If the task turns out riskier than `task.md` says (core section 9), raise `risk` and
   record why under Assumptions.
 
 When reading UI images:

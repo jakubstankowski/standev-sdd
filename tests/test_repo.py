@@ -127,6 +127,36 @@ class ExampleTaskTest(unittest.TestCase):
         self.replace_in_task_md("checks: NOT RUN\n", "")
         self.assertEqual(validate.check_task_folder(self.task_dir), [])
 
+    def test_plan_review_mismatch_is_reported(self):
+        self.replace_in_task_md("plan_review: PASS WITH ISSUES", "plan_review: PASS")
+        self.assertTrue(any("does not match 04-plan-review.md" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_done_task_needs_plan_review(self):
+        (self.task_dir / "04-plan-review.md").unlink()
+        self.assertTrue(any("04-plan-review.md is missing" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_malformed_plan_approval_is_reported(self):
+        self.replace_in_task_md('plan_approval: "Ola Nowak, 2026-10-14"', "plan_approval: yes")
+        self.assertTrue(any("plan_approval must be" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_needs_a_full_sha(self):
+        self.replace_in_task_md("8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e, Ola", "8b1e4d7, Ola")
+        self.assertTrue(any("merge_approval must be" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_for_another_commit_is_reported(self):
+        self.replace_in_task_md('merge_approval: "8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e', 'merge_approval: "' + "1" * 40)
+        self.assertTrue(any("not the candidate" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_merge_approval_without_plan_approval_is_reported(self):
+        self.replace_in_task_md('plan_approval: "Ola Nowak, 2026-10-14"', "plan_approval: null")
+        self.assertTrue(any("plan was never approved" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_folder_from_before_plan_review_is_valid(self):
+        (self.task_dir / "04-plan-review.md").unlink()
+        for line in ("plan_review: PASS WITH ISSUES\n", 'plan_approval: "Ola Nowak, 2026-10-14"\n', 'merge_approval: "8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e, Ola Nowak, 2026-10-21"\n'):
+            self.replace_in_task_md(line, "")
+        self.assertEqual(validate.check_task_folder(self.task_dir), [])
+
     def test_done_manifest_needs_ui_test_scenarios(self):
         done = self.task_dir / "06-implementation-done.md"
         done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")

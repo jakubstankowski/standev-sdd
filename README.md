@@ -46,6 +46,9 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
   requirements and waits for your answers. The answers are recorded in the spec.
 - **Gates every step.** A spec review that fails blocks planning. A code review checks
   the code against the spec, the plan, your conventions and your invariants.
+- **Leaves two decisions to you.** You approve the reviewed plan before implementation
+  and each reviewed commit before merge. The approval is recorded in `task.md` and belongs
+  to that plan and that commit: a new plan or new code needs a new one.
 - **Reviews a commit, not a branch.** Each code review round judges one commit, runs your
   checks on it and records its SHA. The next round checks the earlier blockers first;
   after two failures in a row it looks for the common cause. `sdd-done` refuses code that
@@ -64,7 +67,7 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
 It does not write your code for you in one shot, and it does not replace human review on
 risky changes.
 
-## The pipeline: six steps per task
+## The pipeline: seven steps per task
 
 This is all you need, in a new project or an old one. No PRD, no tracker, no config file:
 
@@ -73,16 +76,19 @@ This is all you need, in a new project or an old one. No PRD, no tracker, no con
 | 1 | `sdd-spec` | `00-raw-task.md` + optional `ui/` screenshots | `02-spec.md` |
 | 2 | `sdd-review-spec` | `00` + `02` | `03-spec-review.md` |
 | 3 | `sdd-plan` | `02` + `03` | `04-implementation-plan.md` |
-| 4 | — implement — | `04` | source files |
-| 5 | `sdd-review-code` | the commit at `HEAD` + `02` + `04` | `05-code-review.md`: one round per run, with the checks run on that commit |
-| 6 | `sdd-done` | source files + every artifact | `06-implementation-done.md`, with UI test scenarios for a manual click-through |
+| 4 | `sdd-review-plan` | `02` + `03` + `04` | `04-plan-review.md`, then asks you to approve the plan |
+| 5 | — implement and commit — | the approved `04` | commits |
+| 6 | `sdd-review-code` | the commit at `HEAD` + `02` + `04` | `05-code-review.md`: one round per run, with the checks run on that commit |
+| 7 | `sdd-done` | source files + every artifact | `06-implementation-done.md`, with UI test scenarios for a manual click-through |
 
-`sdd-plan` can only start when the spec review is not `FAIL`; the code review and the
-delivery manifest each need the stages before them.
+`sdd-plan` can only start when the spec review is not `FAIL`. The code review needs a plan
+review that is not `FAIL` and your approval of the plan; the delivery manifest needs the
+stages before it. Two steps are yours alone: approving the plan, and approving a reviewed
+commit for merge. The skills ask for both and record your answer, never decide it.
 
 ### Optional extras
 
-Add these when they help; the six steps work without any of them.
+Add these when they help; the seven steps work without any of them.
 
 | Skill | Writes | When |
 |---|---|---|
@@ -97,7 +103,7 @@ The full chain, for a project that starts from a PRD:
 
 ```
 PRD ─► sdd-project-review ─► sdd-task-breakdown ─► tickets ─► sdd-fetch-tasks
-    ─► the six steps ─► sdd-archive
+    ─► the seven steps ─► sdd-archive
 ```
 
 ## Choose your platform
@@ -168,6 +174,7 @@ In any project, with the skills installed, put the ticket text in
 /sdd-spec proj-12
 /sdd-review-spec proj-12
 /sdd-plan proj-12
+/sdd-review-plan proj-12
 ... implement and commit ...
 /sdd-review-code proj-12
 /sdd-done proj-12

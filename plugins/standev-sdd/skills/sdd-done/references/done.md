@@ -22,6 +22,7 @@ recording completion.
   `sdd-review-code {task-id}` for a new round. For a split task, every part's latest
   reviewed commit must also be an ancestor of `HEAD` (`git merge-base --is-ancestor`).
 - If `checks` is `FAIL`, treat it like a failed code review: tell the user and ask.
+- `plan_review` must not be `FAIL` and `plan_approval` must be set (core section 8).
 
 ## Steps
 
@@ -33,7 +34,12 @@ recording completion.
    `Not run` — never `Passed`. In chat mode, ask the user for the outcomes and mark each
    as reported by the user.
 3. Write the UI test scenarios (below). Every manifest has them.
-4. Write the manifest.
+4. Merge approval (core section 8). Check the latest round of every `05`: has the user
+   approved it? For every round without an approval, show the specification coverage and
+   the open items you found, and ask the user whether they approve that commit for
+   merging. Record an explicit yes in that round of `05` and in `task.md`. A commit still
+   without an approval becomes an open item.
+5. Write the manifest.
 
 ## UI test scenarios
 
@@ -123,11 +129,16 @@ Always present; see "UI test scenarios" above.
 - Expected: {what the tester sees}
 - Result: Not run
 
+## Merge Approval
+| Part | Commit | Approved by | Date |
+|---|---|---|---|
+(Part column only for a split task. "—" where nobody approved yet.)
+
 ## Open Items
 Unfinished work and every unresolved finding carried over from the code review (from every
-part of a split task, marked with its part). For a
-`high` risk task, the first item is "Human review required before merge" until the user
-confirms it happened. If none, write "None."
+part of a split task, marked with its part). Every commit without a merge approval is an
+item; for a `high` risk task it is the first one and reads "Human review required before
+merge". If none, write "None."
 ```
 
 Update `task.md`: `status: done`, `updated`.
@@ -137,7 +148,7 @@ Update `task.md`: `status: done`, `updated`.
 - The Specification Coverage table
 - The commit the manifest covers and the Verification table
 - The UI test scenario titles with their results
-- The Open Items section
+- The Merge Approval table and the Open Items section
 - Offer, without doing it unasked, to post a summary comment to the tracker issue when a
   tracker MCP is connected
 - Next: `sdd-archive {task-id}` once the work is merged

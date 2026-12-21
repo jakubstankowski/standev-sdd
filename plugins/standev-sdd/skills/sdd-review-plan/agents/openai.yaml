@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD: review plan"
+  short_description: "Gate a plan and record its approval"
+  default_prompt: "Use $sdd-review-plan to review the implementation plan of PROJ-12."
+policy:
+  allow_implicit_invocation: true

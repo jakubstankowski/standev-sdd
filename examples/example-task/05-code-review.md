@@ -7,6 +7,7 @@
 - Reviewed commit: 8b1e4d7a0c3f6b9e2d5a8c1f4b7e0d3a6c9f2b5e
 - Previous reviewed commit: 3f9c2a7d1b4e6f8a0c2d4e6f8a1b3c5d7e9f1a2b
 - Checks: NOT RUN
+- Merge approval: Ola Nowak, 2026-10-21
 - Justification: Both blockers from round 1 are fixed: remaining quantity now counts
   pending refunds, and the webhook update has a test. Every planned file is present, all
   four invariants hold and the automated checks pass. The manual Stripe check was not run.
@@ -15,10 +16,10 @@
 
 ## Rounds
 
-| Round | Mode | Commit | Result | Checks | Date |
-|---|---|---|---|---|---|
-| 1 | initial | `3f9c2a7d1b4e` | FAIL | NOT RUN | 2026-10-19 |
-| 2 | re-review | `8b1e4d7a0c3f` | PASS WITH ISSUES | NOT RUN | 2026-10-21 |
+| Round | Mode | Commit | Result | Checks | Date | Merge approval |
+|---|---|---|---|---|---|---|
+| 1 | initial | `3f9c2a7d1b4e` | FAIL | NOT RUN | 2026-10-19 | — |
+| 2 | re-review | `8b1e4d7a0c3f` | PASS WITH ISSUES | NOT RUN | 2026-10-21 | Ola Nowak, 2026-10-21 |
 
 ## Earlier Blockers
 
