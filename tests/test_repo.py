@@ -167,6 +167,16 @@ class ExampleTaskTest(unittest.TestCase):
         self.assertIn("implement", SKILLS["sdd"]["stages"])
         self.assertIn("run", SKILLS["sdd"]["stages"])
 
+    def test_bad_convention_candidate_id_is_reported(self):
+        review = self.task_dir / "05-code-review.md"
+        review.write_text(review.read_text(encoding="utf-8").replace("| K-1 |", "| C-9 |"), encoding="utf-8")
+        self.assertTrue(any("is not K-<number>" in error for error in validate.check_task_folder(self.task_dir)))
+
+    def test_conventions_skill_is_registered(self):
+        self.assertIn("sdd-conventions", SKILLS)
+        self.assertIn("conventions", SKILLS["sdd"]["stages"])
+        self.assertIn("conventions", SKILLS["sdd-run"]["stages"])
+
     def test_done_manifest_needs_ui_test_scenarios(self):
         done = self.task_dir / "06-implementation-done.md"
         done.write_text(done.read_text(encoding="utf-8").replace("## UI Test Scenarios", "## Scenarios"), encoding="utf-8")
@@ -225,3 +235,52 @@ class StagesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConventionsTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        shutil.copy(ROOT / "examples" / "conventions.md", self.dir / "conventions.md")
+        shutil.copy(ROOT / "examples" / "conventions-log.md", self.dir / "conventions-log.md")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def edit(self, name, old, new):
+        path = self.dir / name
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def errors(self):
+        return validate.check_conventions(self.dir / "conventions.md", self.dir / "conventions-log.md")
+
+    def test_example_is_valid(self):
+        self.assertEqual(self.errors(), [])
+
+    def test_reused_rule_number_is_reported(self):
+        self.edit("conventions.md", "### C-5:", "### C-4:")
+        self.assertTrue(any("used twice: C-4" in error for error in self.errors()))
+
+    def test_unknown_severity_is_reported(self):
+        self.edit("conventions.md", "- Severity: issue", "- Severity: nice to have")
+        self.assertTrue(any("needs '- Severity" in error for error in self.errors()))
+
+    def test_retired_rule_needs_date_and_reason(self):
+        self.edit("conventions.md", "- Status: active", "- Status: retired")
+        self.assertTrue(any("needs '- Status" in error for error in self.errors()))
+        self.edit("conventions.md", "- Status: retired", "- Status: retired (2026-11-02: replaced by C-6)")
+        self.assertEqual(self.errors(), [])
+
+    def test_log_must_point_at_an_existing_rule(self):
+        self.edit("conventions-log.md", "| accepted | C-5 |", "| accepted | C-9 |")
+        self.assertTrue(any("C-9 is not a rule" in error for error in self.errors()))
+
+    def test_log_candidate_needs_task_and_number(self):
+        self.edit("conventions-log.md", "| PROJ-12 K-1 |", "| K-1 |")
+        self.assertTrue(any("is not '<TASK-ID> K-<number>'" in error for error in self.errors()))
+
+    def test_file_without_rules_is_reported(self):
+        path = self.dir / "conventions.md"
+        path.write_text(path.read_text(encoding="utf-8").split("## Rules")[0], encoding="utf-8")
+        self.assertTrue(any("no '## Rules' section" in error for error in self.errors()))

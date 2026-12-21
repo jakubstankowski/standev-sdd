@@ -24,6 +24,7 @@
     "./plugins/standev-sdd/skills/sdd-review-code",
     "./plugins/standev-sdd/skills/sdd-done",
     "./plugins/standev-sdd/skills/sdd-archive",
-    "./plugins/standev-sdd/skills/sdd-run"
+    "./plugins/standev-sdd/skills/sdd-run",
+    "./plugins/standev-sdd/skills/sdd-conventions"
   ]
 }

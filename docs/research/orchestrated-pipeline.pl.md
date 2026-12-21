@@ -1,6 +1,6 @@
 # standev-sdd jako sterowany pipeline — research i propozycja
 
-Status: P1, P2, P3, P5, P6 oraz sdd-implement i sdd-run (rozszerzone P8) wdrożone na tej gałęzi (zob. CHANGELOG, „Unreleased”). Reszta to szkic do decyzji.
+Status: P1, P2, P3, P5, P6, sdd-implement i sdd-run (rozszerzone P8) oraz pętla konwencji (część P10: numerowane zasady, kandydaci, sdd-conventions) wdrożone na tej gałęzi (zob. CHANGELOG, „Unreleased”). Reszta to szkic do decyzji.
 
 ## 1. Skąd to
 

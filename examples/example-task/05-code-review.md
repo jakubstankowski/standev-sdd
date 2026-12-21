@@ -53,8 +53,14 @@ None.
 
 ### Non-Critical (should fix)
 
-- `admin/src/features/orders/refund/RefundDialog.tsx:88` — error messages are inline
-  strings; the conventions keep admin copy in `admin/src/i18n/en.json`.
+- C-4 — `admin/src/features/orders/refund/RefundDialog.tsx:88` — error messages are
+  inline strings instead of keys in `admin/src/i18n/en.json`.
+
+## Convention Candidates
+
+| ID | Proposed rule | Evidence | Severity |
+|---|---|---|---|
+| K-1 | A value the type system says may be null is narrowed by the check that guards it, never asserted with `!` after the check | `api/src/modules/orders/refunds/createRefund.ts:41`; the same pattern in round 1 at `createRefund.ts:52` | issue |
 
 ## Specification Coverage
 

@@ -180,3 +180,4 @@ None.
   `admin/src/features/orders/refund/RefundDialog.tsx:88` instead of `en.json`.
 - Code review round 2, non-critical: non-null assertion on `order.paymentIntentId` in
   `api/src/modules/orders/refunds/createRefund.ts:41`.
+- Convention candidates K-1 — decide with sdd-conventions.

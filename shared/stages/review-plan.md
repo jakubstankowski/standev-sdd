@@ -51,6 +51,12 @@ is an invented requirement.
 For each invariant the task touches: the step that enforces it and the test that proves
 it. A touched invariant with no enforcing step or no test is a critical issue.
 
+A step that would violate a convention rule with `Severity: blocker` is a critical issue;
+one against a rule with `Severity: issue` is non-critical. Cite the rule number (core
+section 14). A plan that changes the conventions file is a critical issue: rules change
+with `sdd-conventions`, not inside a task. Without numbered conventions, say "No numbered
+project conventions" under Non-Critical Issues.
+
 ### 4. Tests and checks
 
 - Every acceptance criterion and edge case has a test or a manual check.

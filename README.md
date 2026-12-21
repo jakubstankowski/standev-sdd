@@ -53,6 +53,11 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai and ChatGPT.
   checks on it and records its SHA. The next round checks the earlier blockers first;
   after two failures in a row it looks for the common cause. `sdd-done` refuses code that
   changed after the review.
+- **Learns your conventions.** Coding rules live in `.sdd/context/conventions.md` as
+  numbered rules (`C-1`, `C-2`…), each marked `blocker` or `issue`, and reviews cite them
+  by number. When a review keeps flagging something no rule covers, it records a
+  convention candidate; `sdd-conventions` turns the candidates into rules you accept, on a
+  branch of their own. A task never changes the rules its own review uses.
 - **Knows your invariants.** You list the rules that must never break — tenant
   isolation, approval before publishing, how secrets are handled — and every review
   checks each one by name. A violation is always a failure.
@@ -106,6 +111,7 @@ Add these when they help; the seven steps work without any of them.
 | `sdd-project-review` | `_project/project-review.md` | A new project starts from a PRD: PASS/FAIL gate for the whole document |
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Split a reviewed PRD into a backlog ready to paste into the tracker |
 | `sdd-archive` | — | Move finished tasks to `_archive/` |
+| `sdd-conventions` | `.sdd/context/conventions.md`, `.sdd/conventions-log.md` | Draft numbered coding rules from your code, or turn the convention candidates that reviews left into rules you accept |
 | `sdd` | any of the above | One entry point that picks the stage; this is the file for ChatGPT and Claude.ai |
 
 The full chain, for a project that starts from a PRD:

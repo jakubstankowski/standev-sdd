@@ -55,6 +55,12 @@ Code, Codex, Cursor, GitHub Copilot, Claude.ai i ChatGPT.
   nim Twoje checki i zapisuje jego SHA. Kolejna runda najpierw sprawdza wcześniejsze
   blokery, a po dwóch FAIL z rzędu szuka wspólnej przyczyny. `sdd-done` nie przyjmie
   kodu, który zmienił się po review.
+- **Uczy się Twoich konwencji.** Zasady pisania kodu siedzą w
+  `.sdd/context/conventions.md` jako numerowane reguły (`C-1`, `C-2`…), każda oznaczona
+  jako `blocker` albo `issue`, a review powołuje się na nie po numerze. Gdy review
+  wciąż wytyka coś, czego żadna reguła nie opisuje, zapisuje kandydata na konwencję.
+  `sdd-conventions` zamienia kandydatów na reguły, które akceptujesz, na osobnej gałęzi.
+  Zadanie nigdy nie zmienia reguł, według których ocenia je jego własne review.
 - **Zna Twoje inwarianty.** Wpisujesz zasady, których nie wolno złamać: izolację
   tenantów, akceptację przed publikacją, sposób obchodzenia się z sekretami. Każde review
   sprawdza je po kolei, z nazwy. Naruszenie zawsze oznacza FAIL.
@@ -111,6 +117,7 @@ Dokładasz je, kiedy się przydają. Siedem kroków działa bez nich.
 | `sdd-project-review` | `_project/project-review.md` | Nowy projekt zaczyna się od PRD: bramka PASS/FAIL dla całego dokumentu |
 | `sdd-task-breakdown` | `_project/task-breakdown.md` | Dzielisz sprawdzony PRD na backlog do wklejenia w trackerze |
 | `sdd-archive` | — | Przenosisz skończone zadania do `_archive/` |
+| `sdd-conventions` | `.sdd/context/conventions.md`, `.sdd/conventions-log.md` | Spisujesz numerowane zasady kodu z tego, co już jest w kodzie, albo zamieniasz kandydatów z review na zasady, które akceptujesz |
 | `sdd` | każdy z powyższych | Jeden punkt wejścia, który sam wybiera etap. Ten plik wgrywasz do ChatGPT i Claude.ai |
 
 Pełny łańcuch dla projektu, który zaczyna się od PRD:

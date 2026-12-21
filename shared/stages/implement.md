@@ -75,6 +75,11 @@ Work on a task branch, never on `base_branch`.
   Do not design a different solution on your own; the plan goes back to `sdd-plan`.
 - After three failed attempts at the same problem (the same failing check, the same error),
   stop with outcome `blocked` and describe what you tried.
+- Follow the numbered conventions (core section 14) and cite a rule when a choice rests on
+  it. Never edit the conventions file in a task. When you had to choose between two
+  patterns the code already has, or wanted a rule that does not exist, record a convention
+  candidate in the checkpoint. If there are no numbered conventions, say so once in the
+  report.
 
 ## Implementation checkpoint
 
@@ -93,6 +98,7 @@ conversation:
 - Plan steps done: {e.g. 1–4 of 7}
 - Checks: {command — Passed / Failed / Not run, one per line}
 - Decisions: {deviations from the plan and why, or "None."}
+- Convention candidates: {K-n: proposed rule — evidence, one per line, or "None."}
 - Failed approaches: {what did not work and why, or "None."}
 - Remaining work: {what is left, or "None."}
 - Blocked on: {only for blocked: the decision or fact that is missing, and who can give it}

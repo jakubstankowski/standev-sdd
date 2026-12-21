@@ -138,7 +138,8 @@ Always present; see "UI test scenarios" above.
 Unfinished work and every unresolved finding carried over from the code review (from every
 part of a split task, marked with its part). Every commit without a merge approval is an
 item; for a `high` risk task it is the first one and reads "Human review required before
-merge". If none, write "None."
+merge". Open convention candidates from `05` and the checkpoint are one item: "Convention
+candidates K-… — decide with sdd-conventions". If none, write "None."
 ```
 
 Update `task.md`: `status: done`, `updated`.

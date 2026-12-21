@@ -22,6 +22,10 @@ PRD ─► sdd-project-review (PASS/FAIL) ─► sdd-task-breakdown ─► ticke
 these stages on its own, with the correction loops, and stops only at a decision, a
 blocking question or a spent budget.
 
+Beside the task pipeline, `sdd-conventions` keeps the project's numbered conventions
+(section 14): reviews and implementation leave convention candidates, and the user turns
+them into rules on a branch of their own.
+
 | Stage | Skill | Reads | Writes |
 |---|---|---|---|
 | Project review | `sdd-project-review` | the PRD | `{project_dir}/project-review.md` |
@@ -36,6 +40,7 @@ blocking question or a spent budget.
 | 6. Done | `sdd-done` | source + all artifacts + `ui/` | `06-implementation-done.md` with UI test scenarios |
 | Archive | `sdd-archive` | `task.md` | moves the folder to `{archive_dir}` |
 | Controller | `sdd-run` | `task.md` of each task | runs the stages above until a stop |
+| Conventions | `sdd-conventions` | the code, convention candidates in `05` and `task.md`, the log | `.sdd/context/conventions.md`, `.sdd/conventions-log.md`, on its own branch |
 
 There is no `01-`. The numbering is kept from the original template so existing task
 folders stay valid.
@@ -287,8 +292,10 @@ changes code makes earlier evidence stale.
   A candidate with the same code as the latest round's commit gets no new round unless
   the user asks for it; say that nothing changed since that round.
 - **Blockers.** Only these make a round `FAIL`: a defect shown with evidence, a violated
-  invariant, missing required proof (a test the plan or an invariant requires), or a
-  failing check. Style, polish and speculation never block; they are non-critical.
+  invariant, missing required proof (a test the plan or an invariant requires), a
+  failing check, a violated convention rule with `Severity: blocker`, or a change to the
+  conventions file inside the task (section 14). Style, polish and speculation never
+  block; they are non-critical.
 - **Checks.** The commands in `checks` from the config, otherwise the commands in the
   plan's Verification section, run on the candidate in every round. A green CI run on the
   same SHA counts as run; link it. A command not run is `Not run`, never `Passed`.
@@ -319,6 +326,9 @@ makes them.
   approval` line and column of that round in `05` (of that part, for a split task), and in
   `task.md` as `merge_approval: "{full SHA}, {who}, {date}"` for the latest approval
   given. For a `high` risk task this is the required human review.
+- **Convention rule** — the user accepts, rewords or retires a numbered convention
+  (section 14). Asked only by `sdd-conventions`. Stored in the rule itself and in
+  `.sdd/conventions-log.md`.
 
 Rules for both:
 
@@ -340,7 +350,8 @@ Rules for both:
   user says so.
 - In chat mode, ask the same questions and give the user the lines to put in `task.md`.
 - Under `sdd-run`, a stage does not ask: it returns the question to the controller, which
-  asks the user and records the answer by these rules.
+  asks the user and records the answer by these rules. `sdd-run` never asks for or records
+  a convention rule.
 
 ---
 
@@ -407,3 +418,56 @@ outside a repository). Then:
 - Never record a command as passing unless you ran it and saw it pass.
 - Finish a stage by telling the user what was written, the new status, and the next skill
   to run.
+
+---
+
+## 14. Conventions
+
+`.sdd/context/conventions.md` says how code in this project is written. It is a context
+file (section 2): plans are written in its terms and reviews check against it. Its rules
+are numbered, and only a person changes them.
+
+**Format.** Background — layout, stack, verification commands — is prose. Every rule a
+review can enforce sits under `## Rules`:
+
+```
+### C-3: Queries go through the module repository
+- Rule: {one sentence a reviewer can check against a file and line}
+- Why: {the reason, or the incident that taught it}
+- Example: {a path in this repository that follows it}
+- Severity: blocker / issue
+- Status: active / retired ({date}: {reason})
+```
+
+- Numbers are never reused or renumbered. A retired rule keeps its heading and number.
+- `blocker`: a violation shown with file and line makes a code review round `FAIL`
+  (section 7), and a plan step that requires a violation is a critical plan issue.
+  `issue`: a non-critical finding.
+- Plans, reviews and checkpoints cite rules by number: "violates C-3 at
+  `src/orders/refund.ts:34`".
+
+**No rules yet.** When the file is missing or has no active rule, `sdd-plan`,
+`sdd-review-plan`, `sdd-implement` and `sdd-review-code` say "No numbered project
+conventions" once in their output and name `sdd-conventions`. That never blocks. A file
+without numbered rules (written before this section) is read as guidance, and findings
+against it are non-critical.
+
+**Candidates.** A convention the code needs but the file does not state is a candidate,
+never a rule. `sdd-review-code` records candidates in the `Convention Candidates` table of
+`05`, and `sdd-implement` in its checkpoint, when:
+
+- the same kind of finding comes back in a second round or a second place;
+- the author had to choose between two patterns that both exist in the code, and the next
+  task will face the same choice;
+- a reviewer flags a pattern but can cite no rule for it.
+
+A candidate has a number `K-{n}`, counted per task, a proposed rule sentence, evidence
+(file:line) and a proposed severity. Candidates never block and never change the file.
+
+**Changing the rules.** Only `sdd-conventions` changes the rules, on its own branch, and
+only on the user's explicit decision for each one (section 8). Every decision on a
+candidate goes to `.sdd/conventions-log.md`, so it is not proposed twice. A task branch
+never changes the conventions file: a change must not rewrite the rules its own review
+checks it against. If the candidate commit changes the file, reviews read the rules from
+`base_branch` (`git show {base_branch}:.sdd/context/conventions.md`) and report the change
+as a critical finding.

@@ -53,7 +53,9 @@ parts must be merged first. Record the letters in `task.md` under `parts`.
 - Every plan item traces back to a spec requirement.
 - Never assume a value is non-null unless its type guarantees it.
 - Express the plan in the project's own terms — real paths, real module folders, real
-  component names — as defined by the conventions in the context files.
+  component names — as defined by the conventions in the context files. Cite a numbered
+  convention rule (`C-n`, core section 14) where a step depends on it, and never plan a
+  change to the conventions file itself.
 - For every project invariant the task touches, plan the step that enforces it and the
   test that proves it.
 - For a `high` risk task, plan the manual review step explicitly in Verification.

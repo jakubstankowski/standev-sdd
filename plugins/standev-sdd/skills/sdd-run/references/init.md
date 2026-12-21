@@ -39,7 +39,10 @@ in one round:
 
 Fill `assets/context/role.md`, `rules.md` and `conventions.md` from what the repository
 shows: stack, layout, naming, testing, verification commands. Every statement must come
-from a file you read; mark anything you could not confirm as `TODO: confirm`. Do not copy
+from a file you read; mark anything you could not confirm as `TODO: confirm`. In
+`conventions.md`, write checkable rules as numbered `C-` rules (core section 14) only for
+patterns the code follows consistently, each with an example path; leave the rest as
+prose. `sdd-conventions` adds rules later from what reviews find. Do not copy
 long sections from `AGENTS.md` or `CLAUDE.md` — reference them instead.
 
 When `.claude/context/*.md` from `sdd-claude-workflow` exists, propose moving those files
@@ -66,5 +69,6 @@ Offer, without doing it unasked:
 
 - The files written
 - Every `TODO: confirm` left in the context files
+- How many numbered convention rules were written, and that `sdd-conventions` grows them
 - Next: `sdd-project-review` if there is a PRD to split, otherwise
   `sdd-fetch-tasks {task-id}`

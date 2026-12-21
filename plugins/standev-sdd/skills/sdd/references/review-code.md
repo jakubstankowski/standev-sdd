@@ -75,9 +75,11 @@ surroundings matter. Say in the report that the review covers only what was past
 ## What blocks
 
 Only these make the round `FAIL` (core section 7): a defect shown with evidence, a
-violated invariant, missing required proof (a test the plan or an invariant requires), or
-a failing check. Style, polish and speculation are non-critical and never block. Do not
-raise a new blocker on code the earlier rounds accepted unless you can show the defect.
+violated invariant, missing required proof (a test the plan or an invariant requires), a
+failing check, a violated convention rule with `Severity: blocker`, or a change to the
+conventions file in this task (core section 14). Style, polish and speculation are
+non-critical and never block. Do not raise a new blocker on code the earlier rounds
+accepted unless you can show the defect.
 
 ## Review dimensions
 
@@ -92,8 +94,16 @@ Every requirement: Covered / Partial / Missing.
 
 ### 3. Conventions
 
-Against the conventions in the context files: structure, naming, layering, data access,
-state handling, styling, copy and locale rules, and anything else they define.
+Against the numbered rules of the conventions file (core section 14), as they are on
+`base_branch`. Cite each violation by rule number; its severity comes from the rule. If
+the change touches the conventions file itself, that is a critical finding and the review
+uses the `base_branch` version. Without numbered rules, check the prose conventions, mark
+every finding non-critical, and say "No numbered project conventions".
+
+A pattern you would flag but cannot cite a rule for, a finding that came back from an
+earlier round, or a choice between two patterns that both exist in the code is a
+convention candidate (core section 14): record it under Convention Candidates. It never
+blocks.
 
 ### 4. Null safety
 
@@ -196,7 +206,20 @@ needs to change, with the reason. Otherwise write "Not a convergence round.")
 
 ### Critical (must fix before merge)
 
+(Rules with `Severity: blocker`: `C-n` — file:line — what is wrong.)
+
 ### Non-Critical (should fix)
+
+(Rules with `Severity: issue`, and findings against unnumbered conventions.)
+
+## Convention Candidates
+
+| ID | Proposed rule | Evidence | Severity |
+|---|---|---|---|
+
+(Patterns the conventions do not state yet, core section 14. IDs `K-1`, `K-2`… continue
+from earlier rounds; keep earlier candidates. Severity: blocker / issue, as proposed.
+Decided later by `sdd-conventions`; never blocking. If none, write "None.")
 
 ## Specification Coverage
 
@@ -258,6 +281,7 @@ On `FAIL`, do not ask.
 - The Checks table
 - The Project Invariant Violations table
 - The number of critical issues, and how many earlier blockers are still open
+- The convention candidates, if any, with a note that `sdd-conventions` decides them
 - The Recommendation
 - The merge approval question, or that a `FAIL` round cannot be approved
 - Next: `sdd-implement {task-id}` in fix mode, then `sdd-review-code` (a new round), go back to `sdd-plan`

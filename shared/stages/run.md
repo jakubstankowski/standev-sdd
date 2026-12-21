@@ -107,4 +107,6 @@ At every stop, fit it on one screen:
 - For each stop, the one question or action it needs, with the facts to decide (review
   summary, open issues, risk, the commit for a merge approval)
 - What ran in this session: stages, results, commits
+- Convention candidates the run collected, and whether the project has no numbered
+  conventions yet: never a stop, never decided by the run; name `sdd-conventions`
 - What the run will do after the answer

@@ -24,6 +24,7 @@ ALL_STAGES = [
     "done",
     "archive",
     "run",
+    "conventions",
 ]
 
 ALL_TEMPLATES = [
@@ -147,6 +148,14 @@ SKILLS = {
         "display_name": "SDD: archive",
         "short_description": "Move finished tasks to the archive",
         "default_prompt": "Use $sdd-archive to archive every finished task.",
+        "implicit": True,
+    },
+    "sdd-conventions": {
+        "stages": ["conventions"],
+        "templates": ["task.md", "context/conventions.md"],
+        "display_name": "SDD: conventions",
+        "short_description": "Keep numbered project conventions and decide candidates",
+        "default_prompt": "Use $sdd-conventions to turn the convention candidates from our reviews into rules.",
         "implicit": True,
     },
     "sdd-run": {

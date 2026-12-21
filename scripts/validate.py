@@ -31,6 +31,10 @@ MERGE_APPROVAL = re.compile(r'^"([0-9a-f]{40}), [^,"]+, \d{4}-\d{2}-\d{2}"$')
 PLAN_APPROVAL = re.compile(r'^"[^,"]+, \d{4}-\d{2}-\d{2}"$')
 TASK_ARTIFACTS = ("00-raw-task.md", "02-spec.md", "03-spec-review.md", "04-implementation-plan.md", "05-code-review.md", "06-implementation-done.md")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+CONVENTION_RULE = re.compile(r"^### (C-\d+): \S", re.MULTILINE)
+RULE_SEVERITY = re.compile(r"^- Severity: (blocker|issue)$", re.MULTILINE)
+RULE_STATUS = re.compile(r"^- Status: (active|retired \(\d{4}-\d{2}-\d{2}: [^)]+\))$", re.MULTILINE)
+LOG_DECISIONS = {"accepted", "merged", "rejected", "created", "retired"}
 
 
 def parse_frontmatter(text):
@@ -279,9 +283,74 @@ def check_task_folder(task_dir):
             errors.append(f"{where}/task.md: candidate does not match the reviewed commit in 05-code-review.md")
     if approved and candidate != "null" and approved.group(1) != candidate:
         errors.append(f"{where}/task.md: merge_approval is for {approved.group(1)[:12]}, not the candidate; ask for a new approval")
+    for review in sorted(task_dir.glob("05-code-review*.md")):
+        errors.extend(check_candidates(review, where))
     done_md = task_dir / "06-implementation-done.md"
     if done_md.is_file() and "\n## UI Test Scenarios" not in done_md.read_text(encoding="utf-8"):
         errors.append(f"{where}: 06-implementation-done.md has no '## UI Test Scenarios' section")
+    return errors
+
+
+def section(text, heading):
+    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def table_rows(body):
+    rows = [line for line in body.splitlines() if line.startswith("|")]
+    return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows[2:]]
+
+
+def check_candidates(path, where):
+    body = section(path.read_text(encoding="utf-8"), "Convention Candidates")
+    if body is None:
+        return []
+    errors = []
+    ids = [row[0] for row in table_rows(body)]
+    for candidate in ids:
+        if not re.fullmatch(r"K-\d+", candidate):
+            errors.append(f"{where}/{path.name}: convention candidate '{candidate}' is not K-<number>")
+    if len(ids) != len(set(ids)):
+        errors.append(f"{where}/{path.name}: duplicate convention candidate IDs")
+    return errors
+
+
+def check_conventions(path, log=None):
+    where = path.as_posix()
+    rules_text = section(path.read_text(encoding="utf-8"), "Rules")
+    if rules_text is None:
+        return [f"{where}: no '## Rules' section"]
+    errors = []
+    blocks = re.split(r"^(?=### )", rules_text, flags=re.MULTILINE)
+    ids = []
+    for block in blocks:
+        match = CONVENTION_RULE.match(block)
+        if not match:
+            continue
+        rule = match.group(1)
+        ids.append(rule)
+        if not RULE_SEVERITY.search(block):
+            errors.append(f"{where}: {rule} needs '- Severity: blocker' or '- Severity: issue'")
+        if not RULE_STATUS.search(block):
+            errors.append(f"{where}: {rule} needs '- Status: active' or '- Status: retired (YYYY-MM-DD: reason)'")
+    if not ids:
+        errors.append(f"{where}: '## Rules' has no C-<number> rule")
+    duplicates = sorted({rule for rule in ids if ids.count(rule) > 1})
+    if duplicates:
+        errors.append(f"{where}: rule numbers used twice: {', '.join(duplicates)}")
+    if log is not None and log.is_file():
+        body = log.read_text(encoding="utf-8")
+        for row in table_rows(body):
+            if len(row) != 5:
+                errors.append(f"{log.as_posix()}: row '{' | '.join(row)}' needs 5 columns")
+                continue
+            _, candidate, decision, rule, _ = row
+            if decision not in LOG_DECISIONS:
+                errors.append(f"{log.as_posix()}: unknown decision '{decision}'")
+            if rule != "—" and rule not in ids:
+                errors.append(f"{log.as_posix()}: {rule} is not a rule in {path.name}")
+            if candidate != "—" and not re.fullmatch(r"\S+ K-\d+", candidate):
+                errors.append(f"{log.as_posix()}: candidate '{candidate}' is not '<TASK-ID> K-<number>'")
     return errors
 
 
@@ -290,6 +359,9 @@ def check_examples(root):
     if not examples.is_dir():
         return ["examples/: folder is missing"]
     errors = []
+    conventions = examples / "conventions.md"
+    if conventions.is_file():
+        errors.extend(error.replace(examples.as_posix(), "examples") for error in check_conventions(conventions, examples / "conventions-log.md"))
     for task_dir in sorted(path for path in examples.iterdir() if path.is_dir()):
         errors.extend(error.replace(task_dir.as_posix(), task_dir.relative_to(root).as_posix()) for error in check_task_folder(task_dir))
     return errors

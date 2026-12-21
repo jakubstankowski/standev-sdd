@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Numbered project conventions (core section 14). Rules in
+  `.sdd/context/conventions.md` sit under `## Rules` as `C-1`, `C-2`… with a rule, reason,
+  example, severity (`blocker` or `issue`) and status; numbers are never reused. Plans
+  and reviews cite them by number; a violated `blocker` rule fails a code review round.
+  Without numbered rules the stages say so and do not block.
+- Convention candidates: `sdd-review-code` records patterns no rule covers in a new
+  `Convention Candidates` table in `05` (`K-1`, `K-2`…), `sdd-implement` in its
+  checkpoint, and `sdd-done` lists open ones. They never block.
+- New skill `sdd-conventions`: drafts numbered rules from the code, collects open
+  candidates from every task, proposes them, and applies only the rules the user accepts,
+  on its own branch, with every decision in `.sdd/conventions-log.md`. A task branch that
+  changes the conventions file gets a critical finding; reviews read the rules from
+  `base_branch`.
+- `sdd-init` writes numbered rules for patterns the code follows consistently.
 - New skill `sdd-implement`: implements the approved plan as commits on a task branch
   (`branch_pattern`, default `sdd/{task-id}`), runs the checks after each step, never
   pushes or merges, and replaces an `Implementation checkpoint` in `task.md` with outcome

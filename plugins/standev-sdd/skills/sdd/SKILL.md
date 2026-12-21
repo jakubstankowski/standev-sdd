@@ -1,6 +1,6 @@
 ---
 name: sdd
-description: Spec-driven development pipeline — PRD review, task breakdown, fetching tickets, writing and reviewing a task spec, implementation plan and its review and approval, implementation, code review, delivery manifest with merge approval, archive, and an autonomous run to the next decision. Use when the user mentions sdd or standev-sdd, asks to spec, plan, review or close a task by its ID, or wants a PRD split into tasks. Works with a repository or by pasting text in chat.
+description: Spec-driven development pipeline — PRD review, task breakdown, fetching tickets, writing and reviewing a task spec, implementation plan and its review and approval, implementation, code review, delivery manifest with merge approval, archive, an autonomous run to the next decision, and numbered project conventions. Use when the user mentions sdd or standev-sdd, asks to spec, plan, review or close a task by its ID, or wants a PRD split into tasks. Works with a repository or by pasting text in chat.
 ---
 
 # standev-sdd
@@ -28,6 +28,7 @@ Match the user's request to one stage, then follow that stage's reference file e
 | record what was delivered, with UI test scenarios | `references/done.md` |
 | archive finished tasks | `references/archive.md` |
 | take a task as far as it can go without them, or run several tasks | `references/run.md` |
+| create or update the project conventions, or decide convention candidates | `references/conventions.md` |
 
 If the user names a task but no stage ("continue PROJ-12", "what's next for PROJ-12"),
 read its `task.md` (or infer the status, core section 4) and propose the next stage
